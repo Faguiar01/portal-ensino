@@ -1,7 +1,11 @@
-/* Motor Compartilhado — Portal Docente SENAI (5 Níveis) */
+/* Motor Compartilhado — Portal Docente SENAI & Visão do Aluno (5 Níveis) */
 
 function getParams() {
   return new URLSearchParams(window.location.search);
+}
+
+function getBasePath() {
+  return window.location.pathname.includes("/aluno/") ? "../" : "";
 }
 
 async function fetchJSON(path) {
@@ -14,8 +18,8 @@ async function fetchJSON(path) {
     if (main) {
       main.innerHTML = `
         <div class="alert-box">
-          <strong>Atenção ao abrir localmente:</strong> Navegadores bloqueiam leitura de arquivos <code>.json</code> quando abertos via <code>file://</code>.<br><br>
-          Para testar no VS Code, clique com o botão direito em <code>index.html</code> e escolha <strong>Open with Live Server</strong> — ou publique direto no <strong>GitHub Pages</strong>, onde tudo funciona automaticamente.<br>
+          <strong>Erro ao carregar dados:</strong> Não foi possível ler <code>${path}</code>.<br>
+          Se estiver testando localmente no VS Code, use o <strong>Live Server</strong> (abrir via <code>file://</code> bloqueia leitura de JSON). No GitHub Pages funciona direto.<br>
           <small style="opacity:0.8">Detalhe técnico: ${err.message}</small>
         </div>
       `;
@@ -59,7 +63,8 @@ function toggleDoneId(etapa, curso, uc, id) {
 
 /* ================= NÍVEL 1: PORTAL (index.html) ================= */
 async function initPortal() {
-  const data = await fetchJSON("dados/catalogo.json");
+  const base = getBasePath();
+  const data = await fetchJSON(`${base}dados/catalogo.json`);
   const container = document.getElementById("etapas-container");
   let activeFilter = "all";
 
@@ -126,8 +131,9 @@ async function initCurso() {
   const p = getParams();
   const etapa = p.get("etapa") || "aprendizagem";
   const cursoId = p.get("curso") || "assistente-producao";
+  const base = getBasePath();
 
-  const curso = await fetchJSON(`dados/${etapa}/${cursoId}/curso.json`);
+  const curso = await fetchJSON(`${base}dados/${etapa}/${cursoId}/curso.json`);
   document.title = `${curso.nome} — Portal SENAI`;
 
   document.getElementById("breadcrumb").innerHTML = `
@@ -213,8 +219,9 @@ async function initUC() {
   const etapa = p.get("etapa") || "aprendizagem";
   const cursoId = p.get("curso") || "assistente-producao";
   const ucId = p.get("uc") || "aprimoramento-profissional";
+  const base = getBasePath();
 
-  const curso = await fetchJSON(`dados/${etapa}/${cursoId}/curso.json`);
+  const curso = await fetchJSON(`${base}dados/${etapa}/${cursoId}/curso.json`);
   const uc = curso.ucs.find(u => u.id === ucId) || curso.ucs[0];
   const mod = curso.modulos.find(m => m.id === uc.modulo);
 
@@ -233,7 +240,7 @@ async function initUC() {
   document.getElementById("uc-ambientes").textContent = uc.ambientes;
 
   const fill = (id, arr) => {
-    document.getElementById(id).innerHTML = arr.map(i => `<li>${i}</li>`).join("");
+    document.getElementById(id).innerHTML = (arr || []).map(i => `<li>${i}</li>`).join("");
   };
   fill("uc-capacidades", uc.capacidades);
   fill("uc-conhecimentos", uc.conhecimentos);
@@ -254,7 +261,7 @@ async function initUC() {
     ctaBox.className = "cta-box muted";
     ctaBox.innerHTML = `
       <span class="badge cyan" style="align-self:flex-start;">Trilha em Construção</span>
-      <p style="font-size:0.85rem;color:var(--text-muted);">Esta UC ainda não possui o JSON de encontros vinculado. Assim que você criar o arquivo da trilha, o botão será ativado automaticamente.</p>
+      <p style="font-size:0.85rem;color:var(--text-muted);">Esta UC ainda não possui o JSON de encontros vinculado.</p>
       <a class="btn btn-ghost" href="curso.html?etapa=${etapa}&curso=${cursoId}">&larr; Voltar às UCs</a>
     `;
   }
@@ -266,10 +273,11 @@ async function initTrilha() {
   const etapa = p.get("etapa") || "aprendizagem";
   const cursoId = p.get("curso") || "assistente-producao";
   const ucId = p.get("uc") || "aprimoramento-profissional";
+  const base = getBasePath();
 
-  const curso = await fetchJSON(`dados/${etapa}/${cursoId}/curso.json`);
+  const curso = await fetchJSON(`${base}dados/${etapa}/${cursoId}/curso.json`);
   const uc = curso.ucs.find(u => u.id === ucId);
-  const trilha = await fetchJSON(`dados/${etapa}/${cursoId}/${uc.trilhaArquivo}`);
+  const trilha = await fetchJSON(`${base}dados/${etapa}/${cursoId}/${uc.trilhaArquivo}`);
 
   document.title = `Trilha JOTA — ${trilha.ucNome}`;
 
@@ -281,7 +289,7 @@ async function initTrilha() {
   `;
 
   document.getElementById("trilha-titulo").textContent = `Trilha Interativa — ${trilha.ucNome} (Mentor ${trilha.mentor})`;
-  document.getElementById("trilha-sub").textContent = `${trilha.cursoNome} • ${trilha.cargaHoraria} • Clique em qualquer encontro para abrir sua página dedicada.`;
+  document.getElementById("trilha-sub").textContent = `${trilha.cursoNome} • ${trilha.cargaHoraria} • Clique em qualquer encontro para abrir a página do aluno.`;
 
   const doneIds = getDoneList(etapa, cursoId, ucId);
   const pct = Math.round((doneIds.length / trilha.encontros.length) * 100);
@@ -327,7 +335,7 @@ async function initTrilha() {
         const isDone = doneIds.includes(enc.id);
         const a = document.createElement("a");
         a.className = `card-link ${isDone ? "done" : ""}`;
-        a.href = `encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id}`;
+        a.href = `aluno/encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id}`;
         a.innerHTML = `
           <div>
             <div class="badges" style="justify-content:space-between;">
@@ -353,93 +361,129 @@ async function initTrilha() {
   renderBoard();
 }
 
-/* ================= NÍVEL 5: PÁGINA DO ENCONTRO (encontro.html) ================= */
+/* ================= NÍVEL 5: PÁGINA DO ENCONTRO (aluno/encontro.html) ================= */
 async function initEncontro() {
   const p = getParams();
   const etapa = p.get("etapa") || "aprendizagem";
   const cursoId = p.get("curso") || "assistente-producao";
   const ucId = p.get("uc") || "aprimoramento-profissional";
   const encId = Number(p.get("e") || 1);
+  const base = getBasePath();
 
-  const curso = await fetchJSON(`dados/${etapa}/${cursoId}/curso.json`);
+  const curso = await fetchJSON(`${base}dados/${etapa}/${cursoId}/curso.json`);
   const uc = curso.ucs.find(u => u.id === ucId);
-  const trilha = await fetchJSON(`dados/${etapa}/${cursoId}/${uc.trilhaArquivo}`);
+  const trilha = await fetchJSON(`${base}dados/${etapa}/${cursoId}/${uc.trilhaArquivo}`);
   const enc = trilha.encontros.find(e => e.id === encId) || trilha.encontros[0];
   const temp = trilha.temporadas.find(t => t.id === enc.temporada);
 
-  document.title = `Encontro ${String(enc.id).padStart(2, "0")} — ${enc.titulo}`;
+  document.title = `Encontro ${String(enc.id).padStart(2, "0")} — ${enc.titulo} | SENAI`;
 
-  document.getElementById("breadcrumb").innerHTML = `
-    <a href="index.html">Portal</a> &rsaquo;
-    <a href="curso.html?etapa=${etapa}&curso=${cursoId}">${curso.nome}</a> &rsaquo;
-    <a href="uc.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}">${trilha.ucNome}</a> &rsaquo;
-    <a href="trilha.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}">Trilha</a> &rsaquo;
-    <span>Encontro ${String(enc.id).padStart(2, "0")}</span>
-  `;
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val !== undefined) el.textContent = val;
+  };
 
-  document.getElementById("enc-temp").textContent = temp ? `Temporada ${temp.id}` : "";
-  document.getElementById("enc-bloom").textContent = `Bloom: ${enc.bloom}`;
-  document.getElementById("enc-nr").textContent = enc.nr;
-  document.getElementById("enc-formato").textContent = `${enc.formato} • ${enc.duracao}`;
-  document.getElementById("enc-titulo").textContent = `Encontro ${String(enc.id).padStart(2, "0")} — ${enc.titulo}`;
-  document.getElementById("enc-dinamica").textContent = enc.dinamica;
-  document.getElementById("enc-jota").textContent = enc.jota;
-  document.getElementById("enc-entrega").textContent = enc.entrega;
+  setText("enc-badge-num", String(enc.id).padStart(2, "0"));
+  setText("header-uc-nome", `${trilha.ucNome} • Encontro ${String(enc.id).padStart(2, "0")}`);
+  setText("header-curso-nome", `${curso.nome} (${curso.unidade})`);
+  setText("enc-duracao-tag", `${enc.duracao} • ${enc.formato}`);
+
+  const bc = document.getElementById("breadcrumb");
+  if (bc) {
+    bc.innerHTML = `
+      <a href="${base}trilha.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}">Trilha da UC</a> &rsaquo;
+      <span>${temp ? temp.nome.split("—")[0].trim() : "Temporada"}</span> &rsaquo;
+      <span>Encontro ${String(enc.id).padStart(2, "0")}</span>
+    `;
+  }
+
+  setText("enc-temp", temp ? `Temporada ${temp.id}` : "");
+  setText("enc-nr", enc.nr);
+  setText("enc-formato", enc.formato);
+  setText("enc-titulo", `Encontro ${String(enc.id).padStart(2, "0")} — ${enc.titulo}`);
+  setText("enc-objetivo", enc.objetivo || enc.titulo);
+  setText("enc-cenario", enc.cenario || `Contexto prático da ${curso.nome} na unidade ${curso.unidade}.`);
+  setText("enc-desafio", enc.desafio || enc.dinamica || "");
+  setText("enc-resultado", enc.resultado || enc.entrega || "");
 
   const fill = (id, arr) => {
-    document.getElementById(id).innerHTML = arr.map(i => `<li>${i}</li>`).join("");
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = (arr || []).map(i => `<li>${i}</li>`).join("");
   };
   fill("enc-capacidades", enc.capacidades);
   fill("enc-conhecimentos", enc.conhecimentos);
   fill("enc-criterios", enc.criterios);
 
-  // Botão Concluir
-  const doneBtn = document.getElementById("btn-done");
-  function syncDoneBtn() {
-    const isDone = getDoneList(etapa, cursoId, ucId).includes(enc.id);
-    doneBtn.textContent = isDone ? "✓ Encontro Concluído" : "Marcar Encontro como Concluído";
-    doneBtn.classList.toggle("is-done", isDone);
+  const btnJota = document.getElementById("btn-portal-jota");
+  if (btnJota) {
+    const jotaUrl = trilha.portalJotaUrl
+      ? `${trilha.portalJotaUrl}?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id}`
+      : null;
+
+    if (jotaUrl) {
+      btnJota.href = jotaUrl;
+    } else {
+      btnJota.addEventListener("click", (e) => {
+        e.preventDefault();
+        showToast("Portal do Mentor JOTA será conectado aqui em breve!");
+      });
+    }
   }
-  syncDoneBtn();
 
-  doneBtn.addEventListener("click", () => {
-    toggleDoneId(etapa, cursoId, ucId, enc.id);
+  const switcher = document.getElementById("enc-switcher");
+  if (switcher) {
+    trilha.encontros.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = `Encontro ${String(item.id).padStart(2, "0")} — ${item.titulo}`;
+      if (item.id === enc.id) opt.selected = true;
+      switcher.appendChild(opt);
+    });
+    switcher.addEventListener("change", (e) => {
+      window.location.href = `encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${e.target.value}`;
+    });
+  }
+
+  const doneBtn = document.getElementById("btn-done");
+  if (doneBtn) {
+    function syncDoneBtn() {
+      const isDone = getDoneList(etapa, cursoId, ucId).includes(enc.id);
+      doneBtn.textContent = isDone ? "✓ Concluído" : "Marcar como Concluído";
+      doneBtn.classList.toggle("is-done", isDone);
+    }
     syncDoneBtn();
-    showToast("Progresso atualizado!");
-  });
 
-  // Botão Copiar Prompt do JOTA
-  document.getElementById("btn-copy-prompt").addEventListener("click", () => {
-    const promptText = `Você é o JOTA, mentor industrial do SENAI Joinville (${curso.nome} - UC ${trilha.ucNome}).
-Encontro ${String(enc.id).padStart(2, "0")}: ${enc.titulo}
-Formato: ${enc.formato} (${enc.duracao})
-Taxonomia de Bloom: ${enc.bloom}
-Normas/Referências: ${enc.nr}
-Contexto da Aula: ${enc.dinamica}
-Papel do JOTA hoje: ${enc.jota}
-Regras: Nunca entregue a resposta pronta ao aluno. Use perguntas socráticas, dicas graduais e conduza o raciocínio técnico com tom profissional e acolhedor.`;
-    navigator.clipboard.writeText(promptText).then(() => showToast("Prompt do JOTA copiado!"));
-  });
+    doneBtn.addEventListener("click", () => {
+      toggleDoneId(etapa, cursoId, ucId, enc.id);
+      syncDoneBtn();
+      showToast("Status do encontro atualizado!");
+    });
+  }
 
-  // Botão Copiar Link Direto da Aula
-  document.getElementById("btn-copy-link").addEventListener("click", () => {
-    navigator.clipboard.writeText(window.location.href).then(() => showToast("Link direto do encontro copiado!"));
-  });
+  const copyLinkBtn = document.getElementById("btn-copy-link");
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(window.location.href).then(() => showToast("Link direto deste encontro copiado!"));
+    });
+  }
 
-  // Navegação Anterior / Próximo
   const prevBtn = document.getElementById("btn-prev");
   const nextBtn = document.getElementById("btn-next");
-  if (enc.id > 1) {
-    prevBtn.href = `encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id - 1}`;
-  } else {
-    prevBtn.style.opacity = "0.4";
-    prevBtn.style.pointerEvents = "none";
+  if (prevBtn) {
+    if (enc.id > 1) {
+      prevBtn.href = `encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id - 1}`;
+    } else {
+      prevBtn.style.opacity = "0.4";
+      prevBtn.style.pointerEvents = "none";
+    }
   }
 
-  if (enc.id < trilha.encontros.length) {
-    nextBtn.href = `encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id + 1}`;
-  } else {
-    nextBtn.style.opacity = "0.4";
-    nextBtn.style.pointerEvents = "none";
+  if (nextBtn) {
+    if (enc.id < trilha.encontros.length) {
+      nextBtn.href = `encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id + 1}`;
+    } else {
+      nextBtn.style.opacity = "0.4";
+      nextBtn.style.pointerEvents = "none";
+    }
   }
 }
