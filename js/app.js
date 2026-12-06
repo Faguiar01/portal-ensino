@@ -267,7 +267,7 @@ async function initUC() {
   }
 }
 
-/* ================= NÍVEL 4: TRILHA DOS ENCONTROS (trilha.html) ================= */
+/* ================= NÍVEL 4: TRILHA DO PROFESSOR (trilha.html) ================= */
 async function initTrilha() {
   const p = getParams();
   const etapa = p.get("etapa") || "aprendizagem";
@@ -280,7 +280,6 @@ async function initTrilha() {
   const trilha = await fetchJSON(`${base}dados/${etapa}/${cursoId}/${uc.trilhaArquivo}`);
 
   document.title = `Trilha JOTA — ${trilha.ucNome}`;
-
   document.getElementById("breadcrumb").innerHTML = `
     <a href="index.html">Portal</a> &rsaquo;
     <a href="curso.html?etapa=${etapa}&curso=${cursoId}">${curso.nome}</a> &rsaquo;
@@ -289,12 +288,11 @@ async function initTrilha() {
   `;
 
   document.getElementById("trilha-titulo").textContent = `Trilha Interativa — ${trilha.ucNome} (Mentor ${trilha.mentor})`;
-  document.getElementById("trilha-sub").textContent = `${trilha.cursoNome} • ${trilha.cargaHoraria} • Clique em qualquer encontro para abrir a página do aluno.`;
+  document.getElementById("trilha-sub").textContent = `${trilha.cursoNome} • ${trilha.cargaHoraria} • Clique em qualquer encontro para abrir o box de planejamento.`;
 
-  const doneIds = getDoneList(etapa, cursoId, ucId);
-  const pct = Math.round((doneIds.length / trilha.encontros.length) * 100);
-  document.getElementById("progress-text").textContent = `${doneIds.length}/${trilha.encontros.length} concluídos (${pct}%)`;
-  document.getElementById("progress-fill").style.width = `${pct}%`;
+  const modalBackdrop = document.getElementById("modal-backdrop");
+  let activeTemp = "all";
+  let activeId = null;
 
   const filtersEl = document.getElementById("season-filters");
   filtersEl.innerHTML = `<button class="filter-btn active" data-t="all">Todas (${trilha.encontros.length})</button>`;
@@ -302,7 +300,6 @@ async function initTrilha() {
     filtersEl.innerHTML += `<button class="filter-btn" data-t="${t.id}">Temporada ${t.id}</button>`;
   });
 
-  let activeTemp = "all";
   filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       filtersEl.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
@@ -312,7 +309,15 @@ async function initTrilha() {
     });
   });
 
+  function updateProgress() {
+    const doneIds = getDoneList(etapa, cursoId, ucId);
+    const pct = Math.round((doneIds.length / trilha.encontros.length) * 100);
+    document.getElementById("progress-text").textContent = `${doneIds.length}/${trilha.encontros.length} concluídos (${pct}%)`;
+    document.getElementById("progress-fill").style.width = `${pct}%`;
+  }
+
   function renderBoard() {
+    const doneIds = getDoneList(etapa, cursoId, ucId);
     const container = document.getElementById("board-container");
     container.innerHTML = "";
     const temps = activeTemp === "all"
@@ -333,10 +338,10 @@ async function initTrilha() {
 
       trilha.encontros.filter(e => e.temporada === temp.id).forEach(enc => {
         const isDone = doneIds.includes(enc.id);
-        const a = document.createElement("a");
-        a.className = `card-link ${isDone ? "done" : ""}`;
-        a.href = `aluno/encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id}`;
-        a.innerHTML = `
+        const card = document.createElement("article");
+        card.className = `card-link ${isDone ? "done" : ""}`;
+        card.style.cursor = "pointer";
+        card.innerHTML = `
           <div>
             <div class="badges" style="justify-content:space-between;">
               <span class="badge cyan">ENC ${String(enc.id).padStart(2, "0")}</span>
@@ -347,16 +352,79 @@ async function initTrilha() {
           </div>
           <div class="card-footer" style="font-size:0.74rem;">
             <span>${enc.nr}</span>
-            <span>Abrir &rarr;</span>
+            <span>Ver box &rarr;</span>
           </div>
         `;
-        grid.appendChild(a);
+        card.addEventListener("click", () => openModal(enc.id));
+        grid.appendChild(card);
       });
 
       sec.appendChild(grid);
       container.appendChild(sec);
     });
+
+    updateProgress();
   }
+
+  function openModal(id) {
+    const enc = trilha.encontros.find(e => e.id === id);
+    if (!enc) return;
+    activeId = id;
+
+    document.getElementById("m-season").textContent = `Temporada ${enc.temporada}`;
+    document.getElementById("m-bloom").textContent = `Bloom: ${enc.bloom}`;
+    document.getElementById("m-nr").textContent = enc.nr;
+    document.getElementById("m-title").textContent = `Encontro ${String(enc.id).padStart(2, "0")} — ${enc.titulo}`;
+    document.getElementById("m-dinamica").textContent = enc.desafio || enc.dinamica || "";
+    document.getElementById("m-jota").textContent = enc.jota || "Mentor JOTA atua em modo socrático neste encontro.";
+    document.getElementById("m-entrega").textContent = enc.resultado || enc.entrega || "";
+
+    const fill = (elId, arr) => {
+      document.getElementById(elId).innerHTML = (arr || []).map(i => `<li>${i}</li>`).join("");
+    };
+    fill("m-capacidades", enc.capacidades);
+    fill("m-conhecimentos", enc.conhecimentos);
+    fill("m-criterios", enc.criterios);
+
+    document.getElementById("btn-open-aluno").href = `aluno/encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id}`;
+
+    const doneBtn = document.getElementById("btn-toggle-done");
+    const isDone = getDoneList(etapa, cursoId, ucId).includes(id);
+    doneBtn.textContent = isDone ? "✓ Encontro Concluído" : "Marcar como Concluído";
+    doneBtn.classList.toggle("is-done", isDone);
+
+    document.getElementById("btn-prev").disabled = id === 1;
+    document.getElementById("btn-next").disabled = id === trilha.encontros.length;
+
+    modalBackdrop.classList.add("open");
+  }
+
+  function closeModal() { modalBackdrop.classList.remove("open"); }
+
+  document.getElementById("close-modal").addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  document.getElementById("btn-prev").addEventListener("click", () => { if (activeId > 1) openModal(activeId - 1); });
+  document.getElementById("btn-next").addEventListener("click", () => { if (activeId < trilha.encontros.length) openModal(activeId + 1); });
+
+  document.getElementById("btn-toggle-done").addEventListener("click", () => {
+    if (!activeId) return;
+    toggleDoneId(etapa, cursoId, ucId, activeId);
+    openModal(activeId);
+    renderBoard();
+  });
+
+  document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+    const enc = trilha.encontros.find(e => e.id === activeId);
+    if (!enc) return;
+    const promptText = `Você é o JOTA, mentor industrial do SENAI Joinville (${curso.nome} - UC ${trilha.ucNome}).
+Encontro ${String(enc.id).padStart(2, "0")}: ${enc.titulo}
+Taxonomia de Bloom: ${enc.bloom} | Normas: ${enc.nr}
+Dinâmica: ${enc.desafio || enc.dinamica}
+Papel do JOTA: ${enc.jota || "Atuar em modo socrático sem entregar respostas prontas."}
+Regras: Nunca entregue a resposta pronta ao aluno. Use perguntas socráticas, dicas graduais e conduza o raciocínio técnico com tom profissional e acolhedor.`;
+    navigator.clipboard.writeText(promptText).then(() => showToast("Prompt do JOTA copiado!"));
+  });
 
   renderBoard();
 }
