@@ -1,5 +1,6 @@
 /* Motor Conversacional Completo — Mentor JOTA (SENAI/SC Joinville Norte) */
 (function () {
+  const JOTA_PROXY_URL = "https://portal-ensino.vercel.app/api/jota";
   const STORAGE_KEY_API = "jota_gemini_api_key_v1";
   const STORAGE_KEY_VOICE = "jota_voice_out_v1";
 
@@ -35,15 +36,8 @@
     };
   }
 
-  function capturarChaveDaURL() {
-    const params = new URLSearchParams(window.location.search);
-    const keyFromUrl = params.get("jota_key");
-    if (keyFromUrl) {
-      localStorage.setItem(STORAGE_KEY_API, keyFromUrl.trim());
-      params.delete("jota_key");
-      const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
-      window.history.replaceState({}, "", cleanUrl);
-    }
+  function isModoProfessor() {
+    return new URLSearchParams(window.location.search).get("prof") === "1";
   }
 
   function montarSystemPrompt(ctx) {
@@ -80,6 +74,10 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       `<button type="button" class="jota-chip" data-q="${c.prompt.replace(/"/g, "&quot;")}">${c.label}</button>`
     ).join("");
 
+    const profBtnHtml = isModoProfessor()
+      ? `<button type="button" class="jota-icon-btn" id="jota-key-toggle" title="Configurar chave local (Modo Professor)">🔑 API</button>`
+      : "";
+
     backdrop.innerHTML = `
       <div class="jota-drawer">
         <div class="jota-header">
@@ -90,13 +88,13 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
           <div class="jota-header-actions">
             <button type="button" class="jota-icon-btn" id="jota-voice-toggle" title="Ativar/desativar leitura por voz">🔊 Voz</button>
             <button type="button" class="jota-icon-btn" id="jota-copy-log" title="Copiar diálogo da equipe">📋 Resumo</button>
-            <button type="button" class="jota-icon-btn" id="jota-key-toggle" title="Configurar chave Gemini API">🔑 API</button>
+            ${profBtnHtml}
             <button type="button" class="jota-icon-btn" id="jota-close" title="Fechar">✕</button>
           </div>
         </div>
 
         <div class="jota-subbar">
-          <span id="jota-mode-label">Modo Socrático</span>
+          <span id="jota-mode-label">IA Conectada • Modo Socrático</span>
           <div class="jota-timer">
             <span>⏱ Sprint:</span>
             <span id="jota-timer-display">20:00</span>
@@ -105,7 +103,7 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
         </div>
 
         <div class="jota-keybar" id="jota-keybar">
-          <input type="password" id="jota-api-input" placeholder="Cole a chave Gemini API (AIza...)" />
+          <input type="password" id="jota-api-input" placeholder="Chave reserva local (opcional)" />
           <button type="button" class="jota-icon-btn active" id="jota-save-key">Salvar</button>
         </div>
 
@@ -133,10 +131,12 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     window.speechSynthesis.speak(utter);
   }
 
+  let indiceGuiaLocal = 0;
   function respostaSocraticaLocal(pergunta, ctx) {
     if (ctx.perguntasGuia.length > 0) {
-      const idx = Math.floor(Math.random() * ctx.perguntasGuia.length);
-      return `${ctx.perguntasGuia[idx]}\n\n(Dica: conectem a resposta com ${ctx.nrs || "as normas da aula"} antes de validar com o professor.)`;
+      const texto = ctx.perguntasGuia[indiceGuiaLocal % ctx.perguntasGuia.length];
+      indiceGuiaLocal++;
+      return `${texto}\n\n(Dica: conectem a resposta com ${ctx.nrs || "as normas da aula"} antes de validar com o professor.)`;
     }
     const p = pergunta.toLowerCase();
     if (p.includes("nr") || p.includes("epi") || p.includes("epc") || p.includes("risco") || p.includes("seguran")) {
@@ -145,33 +145,53 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     return `Boa provocação. Para avançar em "${ctx.titulo}", qual evidência prática do cenário justifica a decisão atual da sua equipe?`;
   }
 
-  async function chamarGemini(historico, ctx, apiKey) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const contents = historico.slice(-12).map(m => ({
-      role: m.role === "user" ? "user" : "model",
-      parts: [{ text: m.text }]
-    }));
+  async function consultarMentor(historico, ctx) {
+    const systemPrompt = montarSystemPrompt(ctx);
 
-    const resp = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: montarSystemPrompt(ctx) }] },
-        contents,
-        generationConfig: { temperature: 0.55, maxOutputTokens: 340 }
-      })
-    });
+    if (JOTA_PROXY_URL) {
+      const resp = await fetch(JOTA_PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          historico: historico.slice(-12),
+          systemPrompt
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.resposta) return { texto: data.resposta, online: true };
+      } else {
+        console.warn("[Mentor JOTA] Proxy retornou HTTP", resp.status);
+      }
+    }
 
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!texto) throw new Error("Resposta vazia");
-    return texto;
+    const localKey = localStorage.getItem(STORAGE_KEY_API) || "";
+    if (localKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(localKey)}`;
+      const contents = historico.slice(-12).map(m => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.text }]
+      }));
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig: { temperature: 0.55, maxOutputTokens: 340 }
+        })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (texto) return { texto, online: true };
+      }
+    }
+
+    throw new Error("Sem conexão com IA");
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    capturarChaveDaURL();
-
     const btnJota = document.getElementById("btn-jota");
     if (!btnJota) return;
 
@@ -191,15 +211,7 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
 
     let historico = JSON.parse(localStorage.getItem(chatStorageKey) || "[]");
 
-    function atualizarStatusApi() {
-      const hasKey = Boolean(localStorage.getItem(STORAGE_KEY_API));
-      dot.classList.toggle("offline", !hasKey);
-      modeLabel.textContent = hasKey ? "IA Ativa • Modo Socrático" : "Modo Socrático Local (sem chave API)";
-    }
-
-    apiInput.value = localStorage.getItem(STORAGE_KEY_API) || "";
-    atualizarStatusApi();
-
+    if (apiInput) apiInput.value = localStorage.getItem(STORAGE_KEY_API) || "";
     if (localStorage.getItem(STORAGE_KEY_VOICE) === "1") {
       voiceBtn.classList.add("active");
     }
@@ -240,17 +252,20 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     document.getElementById("jota-close").addEventListener("click", fecharJota);
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) fecharJota(); });
 
-    document.getElementById("jota-key-toggle").addEventListener("click", () => {
-      keybar.classList.toggle("open");
-    });
+    const keyToggle = document.getElementById("jota-key-toggle");
+    if (keyToggle) {
+      keyToggle.addEventListener("click", () => keybar.classList.toggle("open"));
+    }
 
-    document.getElementById("jota-save-key").addEventListener("click", () => {
-      const val = apiInput.value.trim();
-      if (val) localStorage.setItem(STORAGE_KEY_API, val);
-      else localStorage.removeItem(STORAGE_KEY_API);
-      atualizarStatusApi();
-      keybar.classList.remove("open");
-    });
+    const saveKeyBtn = document.getElementById("jota-save-key");
+    if (saveKeyBtn) {
+      saveKeyBtn.addEventListener("click", () => {
+        const val = apiInput.value.trim();
+        if (val) localStorage.setItem(STORAGE_KEY_API, val);
+        else localStorage.removeItem(STORAGE_KEY_API);
+        keybar.classList.remove("open");
+      });
+    }
 
     voiceBtn.addEventListener("click", () => {
       const ativo = localStorage.getItem(STORAGE_KEY_VOICE) === "1";
@@ -268,7 +283,6 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       });
     });
 
-    // Cronômetro de Sprint (20 minutos)
     let segundos = 20 * 60;
     let timerId = null;
     const timerDisplay = document.getElementById("jota-timer-display");
@@ -314,15 +328,6 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       renderizarMensagem("user", limpo, false);
       input.value = "";
 
-      const apiKey = localStorage.getItem(STORAGE_KEY_API) || "";
-      if (!apiKey) {
-        const respLocal = respostaSocraticaLocal(limpo, ctx);
-        historico.push({ role: "bot", text: respLocal });
-        salvarHistorico();
-        renderizarMensagem("bot", respLocal, true);
-        return;
-      }
-
       const typing = document.createElement("div");
       typing.className = "jota-msg bot";
       typing.textContent = "JOTA analisando o raciocínio da equipe...";
@@ -330,13 +335,18 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       messagesEl.scrollTop = messagesEl.scrollHeight;
 
       try {
-        const resposta = await chamarGemini(historico, ctx, apiKey);
+        const res = await consultarMentor(historico, ctx);
         typing.remove();
-        historico.push({ role: "bot", text: resposta });
+        dot.classList.remove("offline");
+        modeLabel.textContent = "IA Conectada • Modo Socrático";
+        historico.push({ role: "bot", text: res.texto });
         salvarHistorico();
-        renderizarMensagem("bot", resposta, true);
-      } catch (_) {
+        renderizarMensagem("bot", res.texto, true);
+      } catch (err) {
+        console.warn("[Mentor JOTA] Contingência ativada:", err);
         typing.remove();
+        dot.classList.add("offline");
+        modeLabel.textContent = "Modo Socrático Local (contingência)";
         const fallback = respostaSocraticaLocal(limpo, ctx);
         historico.push({ role: "bot", text: fallback });
         salvarHistorico();
@@ -356,7 +366,6 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       }
     });
 
-    // Reconhecimento de Voz (Microfone)
     const micBtn = document.getElementById("jota-mic-btn");
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec && micBtn) {
