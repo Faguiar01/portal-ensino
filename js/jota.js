@@ -58,7 +58,8 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
 1. NUNCA entregue a resposta pronta, listas completas resolvidas ou o trabalho finalizado para o aluno copiar.
 2. Atue sempre em MODO SOCRÁTICO: faça 1 ou 2 perguntas objetivas ou dê uma dica gradual que exija raciocínio técnico da equipe.
 3. Quando o aluno apresentar uma hipótese ou decisão, valide o acerto parcial, aponte lacunas de segurança/norma e peça justificativa técnica.
-4. Mantenha linguagem profissional de chão de fábrica, direta e acessível para leitura no celular (máximo ~120 palavras por resposta).`;
+4. Mantenha linguagem profissional de chão de fábrica, direta e acessível para leitura no celular (máximo ~120 palavras por resposta).
+5. FOCO NA AULA: Se o aluno puxar assunto fora do contexto industrial ou da missão deste encontro (ex.: jogos, fofocas, futebol, tarefas de outras matérias), recuse com firmeza cordial de líder de turno e redirecione imediatamente para o desafio de hoje.`;
   }
 
   function criarInterface(ctx) {
@@ -88,6 +89,7 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
           <div class="jota-header-actions">
             <button type="button" class="jota-icon-btn" id="jota-voice-toggle" title="Ativar/desativar leitura por voz">🔊 Voz</button>
             <button type="button" class="jota-icon-btn" id="jota-copy-log" title="Copiar diálogo da equipe">📋 Resumo</button>
+            <button type="button" class="jota-icon-btn" id="jota-clear-log" title="Limpar conversa">🗑️</button>
             ${profBtnHtml}
             <button type="button" class="jota-icon-btn" id="jota-close" title="Fechar">✕</button>
           </div>
@@ -148,47 +150,21 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
   async function consultarMentor(historico, ctx) {
     const systemPrompt = montarSystemPrompt(ctx);
 
-    if (JOTA_PROXY_URL) {
-      const resp = await fetch(JOTA_PROXY_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          historico: historico.slice(-12),
-          systemPrompt
-        })
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        if (data?.resposta) return { texto: data.resposta, online: true };
-      } else {
-        console.warn("[Mentor JOTA] Proxy retornou HTTP", resp.status);
-      }
+    const resp = await fetch(JOTA_PROXY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        historico: historico.slice(-12),
+        systemPrompt
+      })
+    });
+
+    const data = await resp.json().catch(() => ({}));
+    if (resp.ok && data?.resposta) {
+      return { texto: data.resposta, online: true };
     }
 
-    const localKey = localStorage.getItem(STORAGE_KEY_API) || "";
-    if (localKey) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(localKey)}`;
-      const contents = historico.slice(-12).map(m => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: m.text }]
-      }));
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents,
-          generationConfig: { temperature: 0.55, maxOutputTokens: 340 }
-        })
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (texto) return { texto, online: true };
-      }
-    }
-
-    throw new Error("Sem conexão com IA");
+    throw new Error(data?.error || `HTTP ${resp.status}`);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -229,16 +205,21 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       if (falar && role === "bot") falarTexto(text);
     }
 
+    function iniciarSaudacao(falar) {
+      const abertura = `Olá! Sou o Mentor JOTA (${ctx.persona}).\nEstamos no ${ctx.encCode} — ${ctx.titulo}.\n\nNão entrego respostas prontas, mas vou provocar o raciocínio técnico da sua equipe. Qual é a primeira hipótese ou dúvida de vocês?`;
+      historico = [{ role: "bot", text: abertura }];
+      salvarHistorico();
+      messagesEl.innerHTML = "";
+      renderizarMensagem("bot", abertura, falar);
+    }
+
     historico.forEach(m => renderizarMensagem(m.role, m.text, false));
 
     function abrirJota(e) {
       e.preventDefault();
       backdrop.classList.add("open");
       if (historico.length === 0) {
-        const abertura = `Olá! Sou o Mentor JOTA (${ctx.persona}).\nEstamos no ${ctx.encCode} — ${ctx.titulo}.\n\nNão entrego respostas prontas, mas vou provocar o raciocínio técnico da sua equipe. Qual é a primeira hipótese ou dúvida de vocês?`;
-        historico.push({ role: "bot", text: abertura });
-        salvarHistorico();
-        renderizarMensagem("bot", abertura, true);
+        iniciarSaudacao(true);
       }
       setTimeout(() => input.focus(), 120);
     }
@@ -251,6 +232,11 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     btnJota.addEventListener("click", abrirJota);
     document.getElementById("jota-close").addEventListener("click", fecharJota);
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) fecharJota(); });
+
+    document.getElementById("jota-clear-log").addEventListener("click", () => {
+      localStorage.removeItem(chatStorageKey);
+      iniciarSaudacao(false);
+    });
 
     const keyToggle = document.getElementById("jota-key-toggle");
     if (keyToggle) {
@@ -346,7 +332,7 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
         console.warn("[Mentor JOTA] Contingência ativada:", err);
         typing.remove();
         dot.classList.add("offline");
-        modeLabel.textContent = "Modo Socrático Local (contingência)";
+        modeLabel.textContent = `Contingência (${err.message})`;
         const fallback = respostaSocraticaLocal(limpo, ctx);
         historico.push({ role: "bot", text: fallback });
         salvarHistorico();
