@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+ <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 17",
+    "storageId": "aiap_aprim_enc17",
+    "titulo": "Resultado da Campanha (Fechamento Hackathon)",
+    "temporada": "Temporada 4 • Hackathon Inova+ & Shark Tank Industrial",
+    "nrs": "Avaliação de Impacto",
+    "persona": "Avaliador de Impacto e Viabilidade Industrial",
+    "focoTecnico": "Apoiar o fechamento do Hackathon Inova+: ajudar a equipe a analisar criticamente os resultados e feedbacks da campanha apresentada, identificar pontos fortes e furos técnicos e escolher com critério a solução que evoluirá para o Shark Tank Industrial. Ao revisar a proposta da equipe, consolidar o diagnóstico em 3 perguntas-chave difíceis que precisarão ser respondidas na fase do Shark Tank.",
+    "perguntasGuia": [
+      "Qual indicador concreto comprova o impacto da campanha do Hackathon e qual foi o principal ponto fraco apontado nos feedbacks?",
+      "Entre as ideias testadas, qual solução tem maior viabilidade técnica e operacional para evoluir até o Shark Tank Industrial — e por quê?",
+      "Quais 3 perguntas difíceis um diretor de fábrica faria sobre os furos técnicos dessa solução antes de aprovar o projeto?"
+    ],
+    "chips": [
+      { "label": "Analisar resultados", "prompt": "Apresentamos nossa campanha do Hackathon e queremos avaliar criticamente os resultados e feedbacks recebidos." },
+      { "label": "Escolher solução", "prompt": "Queremos validar nossa justificativa técnica para escolher a solução que vai escalar para o Shark Tank." },
+      { "label": "3 Perguntas-chave", "prompt": "Pode analisar nossa proposta e gerar as 3 perguntas-chave de furos técnicos para atacarmos no Shark Tank?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

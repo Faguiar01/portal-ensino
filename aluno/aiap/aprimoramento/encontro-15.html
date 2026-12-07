@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 15",
+    "storageId": "aiap_aprim_enc15",
+    "titulo": "Simulado de Crise Total (Efeito Dominó)",
+    "temporada": "Temporada 3 • CSI Chão de Fábrica & Tribunal",
+    "nrs": "NR-11 • NR-12 • NR-17",
+    "persona": "Central de Controle de Operações (CCO) — Simulador de Crise",
+    "focoTecnico": "Conduzir o simulado integrado de crise total (ruptura de estoque + quebra de máquina + risco ergonômico) entre os setores Produção, Logística, Manutenção e Gestão/PCP. Disparar eventos surpresa quando solicitado e calcular o efeito dominó em tempo real: se um setor decidir sozinho, mostrar imediatamente qual impacto gerou nos outros setores. Cobrar visão sistêmica (microcosmo e macrocosmo), negociação baseada em evidências e manter NR-11, NR-12, NR-17 e qualidade como limites inegociáveis.",
+    "perguntasGuia": [
+      "Atenção CCO: se o seu setor executar essa decisão agora sem avisar os outros, qual efeito dominó ela provoca na Logística, na Manutenção e no prazo do cliente?",
+      "Vocês conseguiram negociar uma saída de contingência que mantém a segurança (NR-11, NR-12 e NR-17) e a qualidade como limites inegociáveis?",
+      "Para o Diário de Bordo da Crise, qual evidência técnica justificou a prioridade escolhida e qual lição aprendida evita essa ruptura no próximo turno?"
+    ],
+    "chips": [
+      { "label": "Disparar evento!", "prompt": "Estamos no Simulado de Crise Total. Pode disparar um novo evento surpresa para testarmos a reação integrada dos setores." },
+      { "label": "Simular efeito dominó", "prompt": "Nosso setor tomou uma decisão de contingência e quer saber qual efeito dominó ela gera nos demais setores." },
+      { "label": "Diário de Bordo", "prompt": "Queremos validar se nosso Diário de Bordo da Crise registrou decisões, limites de segurança e lições aprendidas com clareza." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

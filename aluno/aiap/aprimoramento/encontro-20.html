@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 20",
+    "storageId": "aiap_aprim_enc20",
+    "titulo": "Grande Final — Pitch Shark Tank e Portfólio",
+    "temporada": "Temporada 4 • Hackathon Inova+ & Shark Tank Industrial",
+    "nrs": "Carreira e Mercado",
+    "persona": "Mentor de Carreira Industrial e Banca Final Shark Tank",
+    "focoTecnico": "Conduzir o encerramento da jornada de 20 encontros do AIAP: ajudar a equipe a fazer o ajuste fino de postura, tempo (5 a 10 min) e fechamento do Pitch Final e, em seguida, traduzir as competências desenvolvidas nas 4 temporadas (NRs, 5S, SMED, Metrologia, Ishikawa/Pareto, Indústria 4.0 e Shark Tank) em resultados concretos para o currículo, LinkedIn, portfólio e entrevistas de emprego — provocando o aprendiz a formular suas próprias conquistas antes de refinar o texto.",
+    "perguntasGuia": [
+      "Para o Pitch Final de 5 a 10 minutos: qual é a frase de fechamento que resume o ganho técnico da sua solução e deixa a banca convencida?",
+      "Olhando para os 20 encontros que você concluiu, quais 3 competências técnicas e comportamentais mais diferenciam você hoje no chão de fábrica?",
+      "Como você descreveria em 2 linhas no seu currículo ou em uma entrevista o problema que sua equipe resolveu no Shark Tank Industrial e o resultado alcançado?"
+    ],
+    "chips": [
+      { "label": "Ajuste fino Pitch", "prompt": "Vamos apresentar o Pitch Final de 5 a 10 minutos para a banca. O que revisar agora para fechar com postura profissional?" },
+      { "label": "Resumo Competências", "prompt": "Quero montar meu Resumo de Competências dos 20 encontros do AIAP destacando o que realmente pratiquei." },
+      { "label": "Currículo e Entrevista", "prompt": "Como traduzir meu projeto do Shark Tank Industrial em resultados concretos para o meu currículo e entrevistas?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

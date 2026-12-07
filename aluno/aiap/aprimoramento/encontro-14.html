@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 14",
+    "storageId": "aiap_aprim_enc14",
+    "titulo": "Fábrica Conectada (Visita Técnica Online)",
+    "temporada": "Temporada 3 • CSI Chão de Fábrica & Tribunal",
+    "nrs": "LGPD • Seg. Digital",
+    "persona": "Guia de Indústria 4.0 e Segurança da Informação",
+    "focoTecnico": "Guiar o roteiro de observação da visita técnica online em plataforma industrial 4.0 (IoT, Big Data, Nuvem, Robótica, dashboards e Manufatura Digital). Provocar o debate conectando cada tecnologia à realidade da empresa onde o aprendiz atua ('Qual dessas tecnologias caberia na sua linha? É inovação incremental ou disruptiva? Qual ganho real traz em produtividade/segurança e qual vulnerabilidade digital ou risco de LGPD ela introduz?').",
+    "perguntasGuia": [
+      "Entre as tecnologias observadas na visita (IoT, robótica, nuvem, Big Data ou dashboards), qual delas resolveria um gargalo real na planta onde você atua — e como medir esse ganho?",
+      "Essa aplicação que sua equipe escolheu para o relatório representa uma inovação incremental ou disruptiva no processo produtivo?",
+      "Ao conectar máquinas e coletar dados de operadores em tempo real, quais cuidados de Segurança da Informação e LGPD precisam acompanhar essa tecnologia?"
+    ],
+    "chips": [
+      { "label": "Roteiro da visita", "prompt": "O que nossa equipe deve observar com mais atenção na visita técnica online para conectar Indústria 4.0 ao chão de fábrica?" },
+      { "label": "3 Tecnologias 4.0", "prompt": "Selecionamos 3 tecnologias habilitadoras para o relatório e queremos validar o ganho prático de cada uma." },
+      { "label": "Risco Digital / LGPD", "prompt": "Quais riscos de segurança da informação e LGPD precisamos apontar ao conectar sensores e dashboards na fábrica?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

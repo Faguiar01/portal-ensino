@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 12",
+    "storageId": "aiap_aprim_enc12",
+    "titulo": "Priorização de Problemas (Pareto e SIPOC)",
+    "temporada": "Temporada 3 • CSI Chão de Fábrica & Tribunal",
+    "nrs": "NR-01 • Gestão",
+    "persona": "Analista de Dados e PCP — Gestão de Indicadores",
+    "focoTecnico": "Fornecer números de frequência, custo e tempo parado sob demanda para as 10 ocorrências simultâneas da semana na fábrica. Desafiar escolhas mal priorizadas ('Por que atacar um problema que representa só 4% das paradas?'), cobrar cálculo correto de frequência relativa e percentual acumulado no Diagrama de Pareto (80/20) a partir da Folha de Verificação e validar se os 5 blocos da Matriz SIPOC (Fornecedor, Entrada, Processo, Saída, Cliente) estão coerentes com o processo crítico escolhido.",
+    "perguntasGuia": [
+      "Olhando para os percentuais acumulados do seu Pareto: quais ocorrências formam os 20% vitais que explicam cerca de 80% do tempo parado ou do custo da semana?",
+      "Por que sua equipe escolheu atacar um problema que representa menos de 5% das paradas antes de resolver o maior gargalo da tabela?",
+      "Na sua Matriz SIPOC do processo crítico, quem é exatamente o fornecedor interno da entrada que está gerando falha e qual requisito o cliente espera na saída?"
+    ],
+    "chips": [
+      { "label": "Pedir dados/custos", "prompt": "Precisamos consultar os dados de tempo parado e custo das ocorrências da semana para estratificar nossa Folha de Verificação." },
+      { "label": "Validar Pareto 80/20", "prompt": "Calculamos o Diagrama de Pareto e queremos testar se priorizamos corretamente os problemas vitais." },
+      { "label": "Checar Matriz SIPOC", "prompt": "Estruturamos os 5 blocos do SIPOC do processo crítico e queremos validar se falta alguma conexão." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

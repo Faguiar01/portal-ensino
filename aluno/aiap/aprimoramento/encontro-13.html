@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 13",
+    "storageId": "aiap_aprim_enc13",
+    "titulo": "Júri Simulado — Dilema Ético e Segurança",
+    "temporada": "Temporada 3 • CSI Chão de Fábrica & Tribunal",
+    "nrs": "NR-06 • NR-12 • Ética",
+    "persona": "Perito Técnico do Tribunal (Imparcial — Segurança e Normas)",
+    "focoTecnico": "Atuar como Perito Técnico estritamente imparcial no julgamento do acidente industrial ocorrido após burlarem o sensor de segurança de uma máquina para bater meta. Fornecer dados técnicos da máquina, funcionamento do sensor de intertravamento, responsabilidades legais, emissão de CAT e trechos da NR-06 e NR-12 sem jamais tomar partido por Acusação ou Defesa. Provocar a diferenciação técnica entre imprudência, imperícia e negligência e exigir argumentos baseados em fatos, normas e Código de Ética.",
+    "perguntasGuia": [
+      "Como perito técnico, preciso perguntar: a burla do sensor para bater meta caracteriza imprudência, imperícia ou negligência — e qual evidência técnica sustenta essa classificação?",
+      "Olhando estritamente para a NR-12 e a NR-06, quais barreiras de proteção falharam ou foram desrespeitadas antes do acidente e qual é o papel da CAT nesse caso?",
+      "No veredito ou na sustentação do seu grupo, quais ações preventivas evitam que a pressão por meta volte a gerar um dilema ético semelhante?"
+    ],
+    "chips": [
+      { "label": "Consultar Perito", "prompt": "Sr. Perito Técnico, precisamos de dados objetivos sobre o sensor de segurança da máquina e os requisitos da NR-12 para o júri." },
+      { "label": "Imprud./Imper./Negl.", "prompt": "Queremos validar sem viés se estamos diferenciando corretamente imprudência, imperícia e negligência neste acidente." },
+      { "label": "Validar Veredito", "prompt": "Estruturamos a ata e as ações preventivas do júri e queremos testar se o embasamento técnico e ético está sólido." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

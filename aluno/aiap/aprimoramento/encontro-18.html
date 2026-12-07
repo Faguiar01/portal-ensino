@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 18",
+    "storageId": "aiap_aprim_enc18",
+    "titulo": "Shark Tank — Estruturação e Prototipagem",
+    "temporada": "Temporada 4 • Hackathon Inova+ & Shark Tank Industrial",
+    "nrs": "Segurança • Sustentabilidade",
+    "persona": "Consultor de Viabilidade Industrial e Prototipagem",
+    "focoTecnico": "Atuar como consultor de viabilidade cobrando dados concretos na transformação da ideia do Hackathon em projeto real do Shark Tank: 'Quanto custa? Quem treina o operador? Quanto reduz de desperdício ou tempo? Atende qual NR e qual critério ambiental?'. Revisar coerentemente o Plano de Ação 5W2H, o ciclo PDCA, o cronograma e o desenho do protótipo físico ou digital sem preencher o 5W2H pelo aluno.",
+    "perguntasGuia": [
+      "Olhando para o seu 5W2H: quanto custa implementar essa solução (How Much), quem treina o operador na prática e em qual prazo real ela entra em operação?",
+      "Seu protótipo demonstra de forma tangível como o operador vai usar a solução no chão de fábrica, ou ainda está apenas no discurso?",
+      "Quanto de desperdício, tempo parado ou risco essa melhoria reduz — e quais requisitos de segurança (NRs) e sustentabilidade foram validados no desenho?"
+    ],
+    "chips": [
+      { "label": "Auditar 5W2H", "prompt": "Montamos nosso Plano de Ação 5W2H e PDCA e queremos testar se há lacunas de custo, prazo ou responsável." },
+      { "label": "Validar protótipo", "prompt": "Estamos estruturando nosso protótipo físico/digital e queremos checar se ele prova a viabilidade da solução." },
+      { "label": "Segurança e Custo", "prompt": "Pode nos cobrar os dados concretos de custo-benefício, segurança (NR) e sustentabilidade da nossa solução?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

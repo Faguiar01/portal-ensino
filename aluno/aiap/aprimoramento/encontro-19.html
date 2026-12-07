@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 19",
+    "storageId": "aiap_aprim_enc19",
+    "titulo": "Sabatina dos Tubarões e Produção de Mídia",
+    "temporada": "Temporada 4 • Hackathon Inova+ & Shark Tank Industrial",
+    "nrs": "Comunicação Assertiva",
+    "persona": "Banca dos Tubarões — Diretores e Supervisores Exigentes",
+    "focoTecnico": "Simular os 'Tubarões' (diretores industriais e supervisores exigentes) em uma sabatina sob pressão: fazer 3 perguntas difíceis em sequência (uma por vez, reagindo às respostas da equipe) para testar domínio técnico, números de viabilidade, segurança e postura emocional. Também orientar a estrutura de pitch e storytelling técnico do vídeo ou podcast de 2 a 3 minutos sem escrever o roteiro pronto.",
+    "perguntasGuia": [
+      "Sabatina dos Tubarões — Pergunta 1: por que a diretoria deveria investir o orçamento da planta na sua solução e não simplesmente manter o processo como está hoje?",
+      "Se o operador experiente do 2º turno resistir a usar essa mudança na prática, qual é o plano da equipe para garantir adesão sem cair a produtividade?",
+      "No seu vídeo/podcast de 2 a 3 minutos, nos primeiros 20 segundos já fica claro qual dor industrial vocês resolvem e qual ganho entregam?"
+    ],
+    "chips": [
+      { "label": "Iniciar Sabatina!", "prompt": "Estamos prontos para a Sabatina dos Tubarões! Pode fazer a primeira das 3 perguntas difíceis sobre o nosso projeto." },
+      { "label": "Testar roteiro pitch", "prompt": "Estruturamos o storytelling do nosso vídeo/podcast de 2 a 3 minutos e queremos validar clareza e impacto." },
+      { "label": "Blindar objeções", "prompt": "Qual é o ponto mais frágil da nossa defesa que a banca final provavelmente vai atacar?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

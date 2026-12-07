@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 16",
+    "storageId": "aiap_aprim_enc16",
+    "titulo": "Hackathon Inova+ — Abertura e Sprints",
+    "temporada": "Temporada 4 • Hackathon Inova+ & Shark Tank Industrial",
+    "nrs": "NR do Desafio",
+    "persona": "Mentor Rápido de Bancada — Hackathon Inova+",
+    "focoTecnico": "Atuar como mentor ágil de bancada durante os sprints do Hackathon Inova+: ajudar a equipe a compreender a dor real da indústria local sorteada na roleta, formular hipóteses objetivas, aplicar Kaizen e checar rapidamente as NRs ligadas ao desafio sem perder o relógio. Cortar devaneios e manter o foco em uma solução criativa, aplicável e pronta dentro do tempo do sprint.",
+    "perguntasGuia": [
+      "Qual é exatamente a dor real do chão de fábrica no cenário sorteado e qual evidência mostra que sua hipótese ataca a causa, não só o sintoma?",
+      "Qual Norma Regulamentadora (NR) ou requisito técnico obrigatório pode travar essa solução se vocês não previrem agora no sprint?",
+      "Olhando para o relógio do Hackathon, qual é a versão enxuta e aplicável da campanha que vocês conseguem fechar ainda hoje?"
+    ],
+    "chips": [
+      { "label": "Validar problema", "prompt": "Sorteamos nosso cenário no Hackathon Inova+ e queremos validar se definimos bem a dor industrial e a hipótese." },
+      { "label": "Checar NRs rápido", "prompt": "Quais NRs e cuidados técnicos precisamos respeitar na solução que estamos criando neste sprint?" },
+      { "label": "Destravar sprint", "prompt": "O tempo do sprint está correndo e nossa equipe está travada entre duas ideias. Como escolher a mais aplicável?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

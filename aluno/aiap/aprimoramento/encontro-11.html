@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 11",
+    "storageId": "aiap_aprim_enc11",
+    "titulo": "CSI Chão de Fábrica — Causa Raiz",
+    "temporada": "Temporada 3 • CSI Chão de Fábrica & Tribunal",
+    "nrs": "NRs de Processo",
+    "persona": "Testemunhas da Fábrica (Operador, Almoxarife e Técnico de Manutenção)",
+    "focoTecnico": "Interpretar as testemunhas da fábrica (Operador da linha, Almoxarife e Técnico de Manutenção) na investigação de um lote inteiro devolvido pelo cliente com defeito crítico. Só liberar pistas relevantes diante de perguntas investigativas bem formuladas (cruzando Produção, Logística e Manutenção). Conduzir a equipe no MASP, Brainstorming, Diagrama de Ishikawa (6M) e 5 Porquês, impedindo que parem no sintoma sem comprovar a causa raiz com evidências.",
+    "perguntasGuia": [
+      "Qual testemunha vocês querem entrevistar primeiro — Operador, Almoxarife ou Técnico de Manutenção — e qual pergunta objetiva vão fazer para buscar evidências do lote devolvido?",
+      "Vocês listaram 'falha humana' no Ishikawa, mas isso parece um sintoma. Aplicando os 5 Porquês, qual condição de Método, Máquina ou Material permitiu esse erro acontecer?",
+      "Olhando para os 6M (Mão de obra, Máquina, Material, Método, Medição e Meio ambiente), qual evidência concreta comprova a causa raiz escolhida pela equipe?"
+    ],
+    "chips": [
+      { "label": "Ouvir testemunha", "prompt": "Queremos iniciar o interrogatório do CSI Chão de Fábrica. Podemos entrevistar o Operador, o Almoxarife ou a Manutenção agora?" },
+      { "label": "Testar 5 Porquês", "prompt": "Chegamos a uma hipótese de causa raiz e queremos testar com os 5 Porquês se ainda estamos parados no sintoma." },
+      { "label": "Validar Ishikawa 6M", "prompt": "Montamos nosso Diagrama de Ishikawa (6M) e queremos conferir se as causas estão bem distribuídas e baseadas em evidências." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>
