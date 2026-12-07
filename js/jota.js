@@ -1,178 +1,380 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Encontro 01 — Integração e Mapa de Riscos | SENAI</title>
-  <link rel="stylesheet" href="../../../css/aluno.css" />
-</head>
-<body>
+/* Motor Conversacional Completo — Mentor JOTA (SENAI/SC Joinville Norte) */
+(function () {
+  const STORAGE_KEY_API = "jota_gemini_api_key_v1";
+  const STORAGE_KEY_VOICE = "jota_voice_out_v1";
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-brand">
-        <div class="enc-pill">ENC 01</div>
-        <div class="topbar-title">
-          <h1>Aprimoramento Profissional</h1>
-          <p>Assistente de Produção (AIAP) • SENAI/SC Joinville Norte</p>
-        </div>
-      </div>
-      <span class="tag-turno">Turno: 4h • Aula Prática</span>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <section class="hero-card">
-      <div class="badges">
-        <span class="badge cyan">Temporada 1 • Operação Risco Zero</span>
-        <span class="badge amber">NR-01 &bull; NR-06</span>
-        <span class="badge violet">Pesquisa Aplicada + Apresentação</span>
-      </div>
-      <h2>Integração e Mapa de Riscos</h2>
-      <div class="objetivo-box">
-        <strong>Objetivo do Encontro</strong>
-        Reconhecer os tipos de riscos ocupacionais presentes no chão de fábrica e definir os Equipamentos de Proteção Individual (EPI) e Coletiva (EPC) obrigatórios para iniciar a operação com segurança.
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <article class="card cenario">
-        <h3>Cenário da Aula (Briefing de Turno)</h3>
-        <p>Você acaba de ser contratado como Assistente de Produção em uma planta metalmecânica de Joinville. Antes de liberar seu acesso à Linha 2, a Engenharia de Segurança exige o mapeamento completo dos riscos da célula onde você vai atuar.</p>
-      </article>
-
-      <article class="card desafio">
-        <h3>Desafio / Missão de Hoje</h3>
-        <p>Em equipe, pesquise os 5 grupos de riscos ocupacionais, analise o layout da célula produtiva proposta em sala e construa um <strong>Mapa de Riscos</strong> completo, justificando tecnicamente quais EPIs e EPCs são obrigatórios em cada posto.</p>
-      </article>
-    </section>
-
-    <section class="card">
-      <h3>Roteiro do Turno (4h)</h3>
-      <div class="steps-list">
-        <div class="step-item">
-          <span class="step-time">Etapa 1</span>
-          <div><strong>Alinhamento e Pesquisa:</strong> Levantar as definições de Perigo x Risco, os 5 grupos de riscos (cores padrão) e as regras da NR-01 e NR-06.</div>
-        </div>
-        <div class="step-item">
-          <span class="step-time">Etapa 2</span>
-          <div><strong>Mapeamento da Célula:</strong> Identificar os pontos críticos de cada posto de trabalho e definir os EPIs e EPCs obrigatórios.</div>
-        </div>
-        <div class="step-item">
-          <span class="step-time">Etapa 3</span>
-          <div><strong>Construção e Defesa:</strong> Finalizar o Mapa de Riscos da equipe e apresentar as justificativas técnicas para liberação do turno.</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="grid-2">
-      <article class="card resultado">
-        <h3>Resultado Esperado (Entrega)</h3>
-        <p>Mapa de Riscos da célula produtiva elaborado pela equipe + apresentação rápida justificando tecnicamente os EPIs e EPCs selecionados para cada posto.</p>
-      </article>
-
-      <article class="card">
-        <h3>Critérios de Avaliação (Conferência)</h3>
-        <ul class="checklist" data-storage="aiap_aprim_enc01">
-          <li>
-            <label>
-              <input type="checkbox" data-item="1" />
-              <span>Classificou corretamente os 5 grupos de riscos ocupacionais e suas cores padrão.</span>
-            </label>
-          </li>
-          <li>
-            <label>
-              <input type="checkbox" data-item="2" />
-              <span>Indicou EPIs e EPCs coerentes com cada risco identificado conforme a NR-06.</span>
-            </label>
-          </li>
-          <li>
-            <label>
-              <input type="checkbox" data-item="3" />
-              <span>Justificou tecnicamente as escolhas com clareza e postura profissional.</span>
-            </label>
-          </li>
-        </ul>
-      </article>
-    </section>
-
-    <details class="msep-details">
-      <summary>Capacidades Mobilizadas e Conhecimentos da Aula</summary>
-      <div class="details-body grid-2">
-        <div class="card">
-          <h3>Capacidades</h3>
-          <ul>
-            <li>Reconhecer os tipos de riscos inerentes às atividades laborais nos processos industriais.</li>
-            <li>Identificar Equipamentos de Proteção Individual (EPI) e Coletiva (EPC) adequados à tarefa.</li>
-            <li>Atuar de forma colaborativa e ética desde o primeiro turno.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Conhecimentos</h3>
-          <ul>
-            <li>Rotina e responsabilidades do Alimentador de Linha de Produção (CBO 7842-05).</li>
-            <li>Perigo x Risco e Classificação dos 5 grupos de riscos (físico, químico, biológico, ergonômico e de acidentes).</li>
-            <li>NR-01 (GRO), NR-06 (EPI/EPC) e construção de Mapa de Riscos.</li>
-          </ul>
-        </div>
-      </div>
-    </details>
-
-    <section class="jota-banner">
-      <div>
-        <div class="badges">
-          <span class="badge emerald">Apoio ao Aprendiz • Mentor JOTA</span>
-        </div>
-        <h3>Portal do Mentor JOTA</h3>
-        <p>Ambiente de apoio interativo para tirar dúvidas técnicas e validar seu raciocínio durante o desafio.</p>
-      </div>
-      <a class="btn-jota" id="btn-jota" href="#">
-        Acessar Portal do Mentor JOTA &rarr;
-      </a>
-    </section>
-
-    <p class="footer-note">SENAI/SC • Unidade Joinville Norte • Material exclusivo do Encontro 01</p>
-
-  </main>
-
-  <div class="toast" id="toast"></div>
-
-  <!-- Configuração Socrática Exclusiva do Encontro 01 -->
-  <script id="jota-config" type="application/json">
-  {
-    "encCode": "ENC 01",
-    "storageId": "aiap_aprim_enc01",
-    "persona": "Técnico de Segurança do Trabalho Sênior — Engenharia de Segurança Linha 2",
-    "focoTecnico": "Diferenciação entre Perigo x Risco, cores padrão dos 5 grupos de riscos (Verde=Físico, Vermelho=Químico, Marrom=Biológico, Amarelo=Ergonômico, Azul=Acidentes), hierarquia EPC antes de EPI (NR-01/NR-06).",
-    "perguntasGuia": [
-      "Na célula metalmecânica da Linha 2, qual é a diferença entre o perigo (ex.: ruído da prensa ou óleo de corte) e o risco de exposição do operador?",
-      "Antes de escolher um EPI da NR-06, que medida de proteção coletiva (EPC) poderia reduzir o risco para toda a equipe?",
-      "Conferiram se a cor e o tamanho do círculo no Mapa de Riscos correspondem corretamente ao grupo e à intensidade do risco?"
-    ],
-    "chips": [
-      { "label": "Perigo x Risco", "prompt": "Qual a diferença prática entre perigo e risco na nossa célula?" },
-      { "label": "Cores dos 5 Riscos", "prompt": "Como validar se as cores dos 5 grupos de riscos estão corretas?" },
-      { "label": "Validar EPIs/EPCs", "prompt": "Queremos testar se nossas escolhas de EPI e EPC atendem à NR-06." }
-    ]
-  }
-  </script>
-
-  <script>
-    const list = document.querySelector(".checklist");
-    if (list) {
-      const key = "chk_" + list.dataset.storage;
-      const saved = JSON.parse(localStorage.getItem(key) || "{}");
-      list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        const id = cb.dataset.item;
-        if (saved[id]) cb.checked = true;
-        cb.addEventListener("change", () => {
-          saved[id] = cb.checked;
-          localStorage.setItem(key, JSON.stringify(saved));
-        });
-      });
+  function lerConfigEncontro() {
+    const configTag = document.getElementById("jota-config");
+    let custom = {};
+    if (configTag) {
+      try { custom = JSON.parse(configTag.textContent); } catch (_) {}
     }
-  </script>
-  <script src="../../../js/jota.js" defer></script>
-</body>
-</html>
+
+    const encCode = custom.encCode || document.querySelector(".enc-pill")?.textContent?.trim() || "ENC";
+    const storageId = custom.storageId || document.querySelector(".checklist")?.dataset?.storage || encCode.toLowerCase().replace(/\s+/g, "_");
+    const titulo = custom.titulo || document.querySelector(".hero-card h2")?.textContent?.trim() || document.title;
+    const temporada = custom.temporada || document.querySelector(".badge.cyan")?.textContent?.trim() || "";
+    const nrs = custom.nrs || document.querySelector(".badge.amber")?.textContent?.trim() || "";
+    const objetivo = custom.objetivo || document.querySelector(".objetivo-box")?.textContent?.replace(/Objetivo do Encontro/i, "").trim() || "";
+    const cenario = custom.cenario || document.querySelector(".card.cenario p")?.textContent?.trim() || "";
+    const desafio = custom.desafio || document.querySelector(".card.desafio p")?.textContent?.trim() || "";
+    const resultado = custom.resultado || document.querySelector(".card.resultado p")?.textContent?.trim() || "";
+    const persona = custom.persona || "Mentor Técnico Socrático do SENAI Joinville Norte";
+    const focoTecnico = custom.focoTecnico || "";
+    const perguntasGuia = Array.isArray(custom.perguntasGuia) ? custom.perguntasGuia : [];
+    const chips = Array.isArray(custom.chips) && custom.chips.length ? custom.chips : [
+      { label: "Por onde começar?", prompt: "Por onde minha equipe deve começar este desafio?" },
+      { label: "Atenção / NRs", prompt: "Quais pontos de atenção técnicos ou NRs não podemos esquecer aqui?" },
+      { label: "Validar raciocínio", prompt: "Quero testar o raciocínio da minha equipe antes de fechar a entrega." }
+    ];
+    const criterios = Array.from(document.querySelectorAll(".checklist li span")).map(s => s.textContent.trim()).join("; ");
+
+    return {
+      encCode, storageId, titulo, temporada, nrs, objetivo, cenario, desafio,
+      resultado, persona, focoTecnico, perguntasGuia, chips, criterios
+    };
+  }
+
+  function capturarChaveDaURL() {
+    const params = new URLSearchParams(window.location.search);
+    const keyFromUrl = params.get("jota_key");
+    if (keyFromUrl) {
+      localStorage.setItem(STORAGE_KEY_API, keyFromUrl.trim());
+      params.delete("jota_key");
+      const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
+      window.history.replaceState({}, "", cleanUrl);
+    }
+  }
+
+  function montarSystemPrompt(ctx) {
+    return `Você é o MENTOR JOTA, copiloto pedagógico e industrial do SENAI/SC (Unidade Joinville Norte), alinhado à Metodologia SENAI de Educação Profissional (MSEP), BNCC e Normas Regulamentadoras (NRs).
+
+IDENTIDADE E PAPEL NESTE ENCONTRO:
+- Persona ativa: ${ctx.persona}
+- Encontro: ${ctx.encCode} — ${ctx.titulo} (${ctx.temporada})
+- Normas/Tags: ${ctx.nrs}
+- Objetivo: ${ctx.objetivo}
+- Cenário: ${ctx.cenario}
+- Desafio/Missão: ${ctx.desafio}
+- Entrega esperada: ${ctx.resultado}
+- Critérios de avaliação: ${ctx.criterios}
+${ctx.focoTecnico ? `- Foco técnico específico da aula: ${ctx.focoTecnico}` : ""}
+
+REGRAS ESTRITAS (INVIOLÁVEIS):
+1. NUNCA entregue a resposta pronta, listas completas resolvidas ou o trabalho finalizado para o aluno copiar.
+2. Atue sempre em MODO SOCRÁTICO: faça 1 ou 2 perguntas objetivas ou dê uma dica gradual que exija raciocínio técnico da equipe.
+3. Quando o aluno apresentar uma hipótese ou decisão, valide o acerto parcial, aponte lacunas de segurança/norma e peça justificativa técnica.
+4. Mantenha linguagem profissional de chão de fábrica, direta e acessível para leitura no celular (máximo ~120 palavras por resposta).`;
+  }
+
+  function criarInterface(ctx) {
+    if (document.getElementById("jota-backdrop")) return;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "jota-backdrop";
+    backdrop.id = "jota-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-label", "Mentor JOTA");
+
+    const chipsHtml = ctx.chips.map(c =>
+      `<button type="button" class="jota-chip" data-q="${c.prompt.replace(/"/g, "&quot;")}">${c.label}</button>`
+    ).join("");
+
+    backdrop.innerHTML = `
+      <div class="jota-drawer">
+        <div class="jota-header">
+          <div class="jota-header-info">
+            <h4><span class="jota-status-dot" id="jota-dot"></span> Mentor JOTA</h4>
+            <p id="jota-sub-ctx">${ctx.encCode} • ${ctx.titulo}</p>
+          </div>
+          <div class="jota-header-actions">
+            <button type="button" class="jota-icon-btn" id="jota-voice-toggle" title="Ativar/desativar leitura por voz">🔊 Voz</button>
+            <button type="button" class="jota-icon-btn" id="jota-copy-log" title="Copiar diálogo da equipe">📋 Resumo</button>
+            <button type="button" class="jota-icon-btn" id="jota-key-toggle" title="Configurar chave Gemini API">🔑 API</button>
+            <button type="button" class="jota-icon-btn" id="jota-close" title="Fechar">✕</button>
+          </div>
+        </div>
+
+        <div class="jota-subbar">
+          <span id="jota-mode-label">Modo Socrático</span>
+          <div class="jota-timer">
+            <span>⏱ Sprint:</span>
+            <span id="jota-timer-display">20:00</span>
+            <button type="button" class="jota-icon-btn" id="jota-timer-btn" style="padding:2px 7px;">Iniciar</button>
+          </div>
+        </div>
+
+        <div class="jota-keybar" id="jota-keybar">
+          <input type="password" id="jota-api-input" placeholder="Cole a chave Gemini API (AIza...)" />
+          <button type="button" class="jota-icon-btn active" id="jota-save-key">Salvar</button>
+        </div>
+
+        <div class="jota-messages" id="jota-messages"></div>
+
+        <div class="jota-quick" id="jota-quick">${chipsHtml}</div>
+
+        <form class="jota-footer" id="jota-form">
+          <button type="button" class="jota-icon-btn" id="jota-mic-btn" title="Falar pelo microfone">🎤</button>
+          <textarea id="jota-input" rows="1" placeholder="Apresente a hipótese ou dúvida da equipe..."></textarea>
+          <button type="submit" class="jota-send">Enviar</button>
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+  }
+
+  function falarTexto(texto) {
+    if (localStorage.getItem(STORAGE_KEY_VOICE) !== "1" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(texto);
+    utter.lang = "pt-BR";
+    utter.rate = 1.04;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function respostaSocraticaLocal(pergunta, ctx) {
+    if (ctx.perguntasGuia.length > 0) {
+      const idx = Math.floor(Math.random() * ctx.perguntasGuia.length);
+      return `${ctx.perguntasGuia[idx]}\n\n(Dica: conectem a resposta com ${ctx.nrs || "as normas da aula"} antes de validar com o professor.)`;
+    }
+    const p = pergunta.toLowerCase();
+    if (p.includes("nr") || p.includes("epi") || p.includes("epc") || p.includes("risco") || p.includes("seguran")) {
+      return `Olhando para ${ctx.nrs || "a segurança do posto"}: qual condição do cenário gera exposição real ao operador e por que a proteção coletiva (EPC) deve ser avaliada antes do EPI?`;
+    }
+    return `Boa provocação. Para avançar em "${ctx.titulo}", qual evidência prática do cenário justifica a decisão atual da sua equipe?`;
+  }
+
+  async function chamarGemini(historico, ctx, apiKey) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const contents = historico.slice(-12).map(m => ({
+      role: m.role === "user" ? "user" : "model",
+      parts: [{ text: m.text }]
+    }));
+
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: montarSystemPrompt(ctx) }] },
+        contents,
+        generationConfig: { temperature: 0.55, maxOutputTokens: 340 }
+      })
+    });
+
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    const texto = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if (!texto) throw new Error("Resposta vazia");
+    return texto;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    capturarChaveDaURL();
+
+    const btnJota = document.getElementById("btn-jota");
+    if (!btnJota) return;
+
+    const ctx = lerConfigEncontro();
+    criarInterface(ctx);
+
+    const chatStorageKey = `jota_chat_${ctx.storageId}`;
+    const backdrop = document.getElementById("jota-backdrop");
+    const messagesEl = document.getElementById("jota-messages");
+    const form = document.getElementById("jota-form");
+    const input = document.getElementById("jota-input");
+    const keybar = document.getElementById("jota-keybar");
+    const apiInput = document.getElementById("jota-api-input");
+    const voiceBtn = document.getElementById("jota-voice-toggle");
+    const dot = document.getElementById("jota-dot");
+    const modeLabel = document.getElementById("jota-mode-label");
+
+    let historico = JSON.parse(localStorage.getItem(chatStorageKey) || "[]");
+
+    function atualizarStatusApi() {
+      const hasKey = Boolean(localStorage.getItem(STORAGE_KEY_API));
+      dot.classList.toggle("offline", !hasKey);
+      modeLabel.textContent = hasKey ? "IA Ativa • Modo Socrático" : "Modo Socrático Local (sem chave API)";
+    }
+
+    apiInput.value = localStorage.getItem(STORAGE_KEY_API) || "";
+    atualizarStatusApi();
+
+    if (localStorage.getItem(STORAGE_KEY_VOICE) === "1") {
+      voiceBtn.classList.add("active");
+    }
+
+    function salvarHistorico() {
+      localStorage.setItem(chatStorageKey, JSON.stringify(historico.slice(-24)));
+    }
+
+    function renderizarMensagem(role, text, falar = false) {
+      const div = document.createElement("div");
+      div.className = `jota-msg ${role}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      if (falar && role === "bot") falarTexto(text);
+    }
+
+    historico.forEach(m => renderizarMensagem(m.role, m.text, false));
+
+    function abrirJota(e) {
+      e.preventDefault();
+      backdrop.classList.add("open");
+      if (historico.length === 0) {
+        const abertura = `Olá! Sou o Mentor JOTA (${ctx.persona}).\nEstamos no ${ctx.encCode} — ${ctx.titulo}.\n\nNão entrego respostas prontas, mas vou provocar o raciocínio técnico da sua equipe. Qual é a primeira hipótese ou dúvida de vocês?`;
+        historico.push({ role: "bot", text: abertura });
+        salvarHistorico();
+        renderizarMensagem("bot", abertura, true);
+      }
+      setTimeout(() => input.focus(), 120);
+    }
+
+    function fecharJota() {
+      backdrop.classList.remove("open");
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    btnJota.addEventListener("click", abrirJota);
+    document.getElementById("jota-close").addEventListener("click", fecharJota);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) fecharJota(); });
+
+    document.getElementById("jota-key-toggle").addEventListener("click", () => {
+      keybar.classList.toggle("open");
+    });
+
+    document.getElementById("jota-save-key").addEventListener("click", () => {
+      const val = apiInput.value.trim();
+      if (val) localStorage.setItem(STORAGE_KEY_API, val);
+      else localStorage.removeItem(STORAGE_KEY_API);
+      atualizarStatusApi();
+      keybar.classList.remove("open");
+    });
+
+    voiceBtn.addEventListener("click", () => {
+      const ativo = localStorage.getItem(STORAGE_KEY_VOICE) === "1";
+      localStorage.setItem(STORAGE_KEY_VOICE, ativo ? "0" : "1");
+      voiceBtn.classList.toggle("active", !ativo);
+      if (ativo && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+
+    document.getElementById("jota-copy-log").addEventListener("click", () => {
+      const resumo = historico.map(m => `${m.role === "user" ? "EQUIPE" : "MENTOR JOTA"}: ${m.text}`).join("\n\n");
+      navigator.clipboard.writeText(`REGISTRO ${ctx.encCode} — ${ctx.titulo}\n\n${resumo}`).then(() => {
+        const btn = document.getElementById("jota-copy-log");
+        btn.textContent = "✓ Copiado";
+        setTimeout(() => { btn.textContent = "📋 Resumo"; }, 2000);
+      });
+    });
+
+    // Cronômetro de Sprint (20 minutos)
+    let segundos = 20 * 60;
+    let timerId = null;
+    const timerDisplay = document.getElementById("jota-timer-display");
+    const timerBtn = document.getElementById("jota-timer-btn");
+
+    function atualizarTimer() {
+      const min = String(Math.floor(segundos / 60)).padStart(2, "0");
+      const seg = String(segundos % 60).padStart(2, "0");
+      timerDisplay.textContent = `${min}:${seg}`;
+    }
+
+    timerBtn.addEventListener("click", () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        timerBtn.textContent = "Retomar";
+      } else {
+        timerBtn.textContent = "Pausar";
+        timerId = setInterval(() => {
+          if (segundos > 0) {
+            segundos--;
+            atualizarTimer();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            timerBtn.textContent = "Fim!";
+            falarTexto("Tempo do sprint encerrado! Preparem a entrega da equipe.");
+          }
+        }, 1000);
+      }
+    });
+
+    document.querySelectorAll(".jota-chip").forEach(chip => {
+      chip.addEventListener("click", () => enviarMensagem(chip.dataset.q));
+    });
+
+    async function enviarMensagem(texto) {
+      const limpo = (texto || "").trim();
+      if (!limpo) return;
+
+      historico.push({ role: "user", text: limpo });
+      salvarHistorico();
+      renderizarMensagem("user", limpo, false);
+      input.value = "";
+
+      const apiKey = localStorage.getItem(STORAGE_KEY_API) || "";
+      if (!apiKey) {
+        const respLocal = respostaSocraticaLocal(limpo, ctx);
+        historico.push({ role: "bot", text: respLocal });
+        salvarHistorico();
+        renderizarMensagem("bot", respLocal, true);
+        return;
+      }
+
+      const typing = document.createElement("div");
+      typing.className = "jota-msg bot";
+      typing.textContent = "JOTA analisando o raciocínio da equipe...";
+      messagesEl.appendChild(typing);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      try {
+        const resposta = await chamarGemini(historico, ctx, apiKey);
+        typing.remove();
+        historico.push({ role: "bot", text: resposta });
+        salvarHistorico();
+        renderizarMensagem("bot", resposta, true);
+      } catch (_) {
+        typing.remove();
+        const fallback = respostaSocraticaLocal(limpo, ctx);
+        historico.push({ role: "bot", text: fallback });
+        salvarHistorico();
+        renderizarMensagem("bot", fallback, true);
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      enviarMensagem(input.value);
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        enviarMensagem(input.value);
+      }
+    });
+
+    // Reconhecimento de Voz (Microfone)
+    const micBtn = document.getElementById("jota-mic-btn");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec && micBtn) {
+      const rec = new SpeechRec();
+      rec.lang = "pt-BR";
+      rec.interimResults = false;
+      micBtn.addEventListener("click", () => {
+        micBtn.classList.add("recording");
+        rec.start();
+      });
+      rec.onresult = (ev) => {
+        const fala = ev.results[0]?.[0]?.transcript || "";
+        if (fala) enviarMensagem(fala);
+      };
+      rec.onend = () => micBtn.classList.remove("recording");
+      rec.onerror = () => micBtn.classList.remove("recording");
+    } else if (micBtn) {
+      micBtn.style.display = "none";
+    }
+  });
+})();
