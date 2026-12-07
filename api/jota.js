@@ -1,4 +1,24 @@
 /* Proxy Serverless do Mentor JOTA (Vercel) — Protege a GEMINI_API_KEY */
+async function descobrirModeloFlash(apiKey) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+  const resp = await fetch(url);
+  if (!resp.ok) return [];
+  const data = await resp.json();
+  const lista = (data.models || [])
+    .filter(
+      (m) =>
+        m.name &&
+        m.name.includes("gemini") &&
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes("generateContent")
+    )
+    .map((m) => m.name.replace(/^models\//, ""));
+
+  // Prioriza versões Flash mais novas
+  const flash = lista.filter((n) => n.includes("flash")).sort().reverse();
+  return [...new Set([...flash, ...lista])];
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -11,8 +31,14 @@ module.exports = async function handler(req, res) {
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   const parsedUrl = new URL(req.url || "/", "http://localhost");
   const isTeste = parsedUrl.searchParams.get("teste") === "1";
+  const isListar = parsedUrl.searchParams.get("listar") === "1";
 
-  // Status simples: /api/jota | Teste real na IA: /api/jota?teste=1
+  if (req.method === "GET" && isListar) {
+    if (!apiKey) return res.status(500).json({ ok: false, error: "Sem GEMINI_API_KEY" });
+    const disponiveis = await descobrirModeloFlash(apiKey);
+    return res.status(200).json({ ok: true, modelos: disponiveis });
+  }
+
   if (req.method === "GET" && !isTeste) {
     return res.status(200).json({
       ok: true,
@@ -59,18 +85,14 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: "Mensagem vazia" });
     }
 
-    const modelos = [
-      process.env.GEMINI_MODEL || "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
-      "gemini-2.0-flash"
-    ];
+    const candidatosIniciais = [
+      process.env.GEMINI_MODEL,
+      "gemini-3.8-flash",
+      "gemini-2.5-flash"
+    ].filter(Boolean);
 
-    let ultimoStatus = 500;
-    let ultimoErro = "Falha desconhecida";
-
-    for (const modelo of modelos) {
+    const tentarModelo = async (modelo) => {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
       const upstream = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -82,9 +104,7 @@ module.exports = async function handler(req, res) {
       });
 
       if (!upstream.ok) {
-        ultimoStatus = upstream.status;
-        ultimoErro = await upstream.text();
-        continue;
+        return { ok: false, status: upstream.status, detail: (await upstream.text()).slice(0, 260) };
       }
 
       const data = await upstream.json();
@@ -95,18 +115,33 @@ module.exports = async function handler(req, res) {
         .join("\n")
         .trim();
 
-      if (resposta) {
-        return res.status(200).json({ ok: true, modelo, resposta });
-      }
+      if (resposta) return { ok: true, modelo, resposta };
+      return { ok: false, status: 502, detail: "Resposta vazia do modelo" };
+    };
 
-      ultimoStatus = 502;
-      ultimoErro = JSON.stringify(data);
+    const erros = [];
+    const jaTestados = new Set();
+
+    for (const modelo of candidatosIniciais) {
+      jaTestados.add(modelo);
+      const r = await tentarModelo(modelo);
+      if (r.ok) return res.status(200).json(r);
+      erros.push({ modelo, status: r.status, detail: r.detail });
     }
 
-    return res.status(ultimoStatus).json({
+    // Fallback automático: descobre os modelos ativos da chave
+    const descobertos = await descobrirModeloFlash(apiKey);
+    for (const modelo of descobertos.slice(0, 3)) {
+      if (jaTestados.has(modelo)) continue;
+      const r = await tentarModelo(modelo);
+      if (r.ok) return res.status(200).json(r);
+      erros.push({ modelo, status: r.status, detail: r.detail });
+    }
+
+    return res.status(erros[0]?.status || 500).json({
       ok: false,
-      error: `Falha nos modelos (${ultimoStatus})`,
-      detail: ultimoErro.slice(0, 400)
+      error: "Nenhum modelo respondeu",
+      erros
     });
   } catch (err) {
     return res.status(500).json({ ok: false, error: "Erro interno no proxy", detail: err.message });
