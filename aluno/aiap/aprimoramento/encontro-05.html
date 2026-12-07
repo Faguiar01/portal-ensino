@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 05",
+    "storageId": "aiap_aprim_enc05",
+    "titulo": "Materiais e Desenho Técnico",
+    "temporada": "Temporada 1 • Operação Risco Zero",
+    "nrs": "Normas ABNT",
+    "persona": "Inspetor de Qualidade e Controle de Insumos — PCP",
+    "focoTecnico": "Trabalhar leitura e interpretação de desenho técnico mecânico segundo normas ABNT (vistas ortográficas, escalas, cotagem e tolerâncias dimensionais) e tecnologia dos materiais (metais ferrosos, não-ferrosos e polímeros). Propor ou simular uma Ordem de Produção com erro proposital de cota, tolerância ou material — se o aluno liberar o lote sem conferir, conduzir com perguntas até ele identificar a divergência antes de abastecer a linha.",
+    "perguntasGuia": [
+      "Antes de assinar a Ficha de Liberação de Lote: você conferiu se a cota real da peça está dentro da tolerância máxima e mínima indicada no desenho?",
+      "A Ordem de Produção pede um metal não-ferroso leve, mas o lote entregue na doca tem características de aço carbono. Como você comprova essa divergência antes de abastecer a linha?",
+      "Olhando para as vistas ortográficas e a escala do desenho, qual detalhe oculto ou cota crítica poderia gerar refugo se passar despercebido?"
+    ],
+    "chips": [
+      { "label": "Simular OP com erro", "prompt": "Pode enviar uma Ordem de Produção simulada para nossa equipe conferir se há divergência de cota ou material antes de liberar?" },
+      { "label": "Cotas e Tolerâncias", "prompt": "Estamos com dúvida em como conferir tolerâncias e vistas ortográficas pelas normas ABNT." },
+      { "label": "Classificar Material", "prompt": "Queremos validar se classificamos corretamente os materiais entre ferrosos, não-ferrosos e polímeros." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

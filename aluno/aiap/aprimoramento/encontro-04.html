@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 04",
+    "storageId": "aiap_aprim_enc04",
+    "titulo": "Comunicação e Passagem de Turno",
+    "temporada": "Temporada 1 • Operação Risco Zero",
+    "nrs": "NR-05 (CIPA)",
+    "persona": "Líder do Turno Entrante — Operação Industrial",
+    "focoTecnico": "Assumir o papel do líder do turno seguinte cobrando dados objetivos durante a troca de turno (quantidade produzida, pendências, status de máquina, falta de insumo no almoxarifado e riscos de segurança ligados à NR-05/CIPA). Ajudar a equipe a identificar ruídos de comunicação, eliminar frases vagas na Ordem de Serviço/Checklist e conduzir a mediação de conflitos entre produção e almoxarifado com escuta ativa e postura profissional.",
+    "perguntasGuia": [
+      "Estou assumindo o turno agora e vocês disseram que 'a máquina deu uma parada rápida e faltou peça'. Qual código de peça, qual horário e qual status exato do equipamento eu preciso saber para não parar a linha?",
+      "Onde exatamente surgiu o ruído entre emissor e receptor no conflito entre produção e almoxarifado, e como você faria essa abordagem sem gerar desgaste?",
+      "Se um operador novo ler o seu Checklist de Passagem de Turno daqui a 10 minutos, sobra alguma dúvida ou informação ambígua?"
+    ],
+    "chips": [
+      { "label": "Simular passagem", "prompt": "Sou do turno que está saindo e quero passar o turno para você como líder entrante. Pode cobrar os dados que faltarem." },
+      { "label": "Validar Checklist/OS", "prompt": "Queremos testar se o nosso registro de ocorrência operacional está objetivo e sem ruídos." },
+      { "label": "Mediar conflito", "prompt": "Como conduzir o conflito entre produção e almoxarifado com comunicação assertiva e foco na NR-05?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

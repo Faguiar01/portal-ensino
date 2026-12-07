@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 02",
+    "storageId": "aiap_aprim_enc02",
+    "titulo": "Auditoria de Chão de Fábrica (5S)",
+    "temporada": "Temporada 1 • Operação Risco Zero",
+    "nrs": "NR-26 • Programa 5S",
+    "persona": "Auditor Líder de Qualidade e 5S — Engenharia de Processos",
+    "focoTecnico": "Diferenciar com precisão os 5 sensos (Seiri = Utilização/Descarte, Seiton = Organização/Ordenação, Seiso = Limpeza/Inspeção, Seiketsu = Padronização/Saúde, Shitsuke = Disciplina), checar cores e sinalizações da NR-26 (vermelho combate a incêndio, amarelo atenção, verde segurança, azul ação obrigatória, laranja partes perigosas) e transformar desvios em ações corretivas práticas e viáveis.",
+    "perguntasGuia": [
+      "Essa foto mostra excesso de itens sem uso no posto (Seiri) ou falta de local identificado para um item necessário (Seiton)?",
+      "Olhando para a NR-26 no laboratório auditado, qual cor ou sinalização está ausente ou fora do padrão e que risco isso cria?",
+      "Sua proposta de melhoria resolve a causa do desvio ou apenas 'arruma' o problema hoje para ele voltar amanhã?"
+    ],
+    "chips": [
+      { "label": "Diferenciar 5S", "prompt": "Estamos em dúvida em qual dos 5 sensos classificar um desvio que fotografamos no laboratório." },
+      { "label": "Cores NR-26", "prompt": "Como validar se a sinalização e as cores do laboratório seguem corretamente a NR-26?" },
+      { "label": "Validar melhoria", "prompt": "Queremos testar se nossa proposta de melhoria para o relatório fotográfico está prática e objetiva." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

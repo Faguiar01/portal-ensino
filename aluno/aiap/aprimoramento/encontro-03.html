@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 03",
+    "storageId": "aiap_aprim_enc03",
+    "titulo": "Resíduos e Economia Circular",
+    "temporada": "Temporada 1 • Operação Risco Zero",
+    "nrs": "NR-25 • Ambiental",
+    "persona": "Analista Ambiental e Gestor de Resíduos — Chão de Fábrica",
+    "focoTecnico": "Simular alerta de descarte incorreto de óleo de corte, estopas contaminadas e aparas metálicas no setor. Provocar a equipe sobre contaminação cruzada, classificação e destinação conforme a NR-25, Política dos 5Rs, Economia Circular, Logística Reversa, Produção Mais Limpa e ODS da ONU, ajudando a refinar o roteiro do podcast ou vídeo curto de 2 minutos ('Rádio da Fábrica / Dica de Turno') sem escrever o roteiro pronto.",
+    "perguntasGuia": [
+      "Alerta no setor: misturaram aparas metálicas secas com estopa encharcada de óleo no mesmo tambor. O que acontece com a reciclabilidade e o custo de descarte desse lote agora?",
+      "Olhando para a NR-25 e a Política dos 5Rs, qual é o coletor e a destinação correta para cada tipo de resíduo gerado na linha?",
+      "No seu episódio de 2 minutos da Rádio da Fábrica, qual instrução prática o operador precisa lembrar na hora em que estiver com o resíduo na mão?"
+    ],
+    "chips": [
+      { "label": "Simular alerta", "prompt": "Recebemos um alerta de descarte incorreto de óleo e aparas no setor. Por onde devemos analisar o impacto?" },
+      { "label": "NR-25 e 5Rs", "prompt": "Queremos validar se classificamos corretamente nossos resíduos segundo a NR-25 e a economia circular." },
+      { "label": "Revisar roteiro", "prompt": "Montamos a ideia do nosso podcast/vídeo de 2 minutos e queremos testar se a linguagem técnica está clara." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>
