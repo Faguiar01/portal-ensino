@@ -1,9 +1,12 @@
 /* Proxy Serverless do Mentor JOTA (Vercel) — Protege a GEMINI_API_KEY */
-async function descobrirModeloFlash(apiKey) {
+async function descobrirModelosTexto(apiKey) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
   const resp = await fetch(url);
   if (!resp.ok) return [];
   const data = await resp.json();
+
+  const ignorar = ["omni", "audio", "tts", "image", "vision", "embedding", "aqa", "robotics", "computer-use"];
+
   const lista = (data.models || [])
     .filter(
       (m) =>
@@ -12,11 +15,13 @@ async function descobrirModeloFlash(apiKey) {
         Array.isArray(m.supportedGenerationMethods) &&
         m.supportedGenerationMethods.includes("generateContent")
     )
-    .map((m) => m.name.replace(/^models\//, ""));
+    .map((m) => m.name.replace(/^models\//, ""))
+    .filter((nome) => !ignorar.some((termo) => nome.toLowerCase().includes(termo)));
 
-  // Prioriza versões Flash mais novas
-  const flash = lista.filter((n) => n.includes("flash")).sort().reverse();
-  return [...new Set([...flash, ...lista])];
+  // Prioriza flash-lite e flash padrão (mais rápidos e ideais para sala de aula)
+  const lite = lista.filter((n) => n.includes("flash-lite")).sort().reverse();
+  const flash = lista.filter((n) => n.includes("flash") && !n.includes("flash-lite")).sort().reverse();
+  return [...new Set([...lite, ...flash, ...lista])];
 }
 
 module.exports = async function handler(req, res) {
@@ -35,7 +40,7 @@ module.exports = async function handler(req, res) {
 
   if (req.method === "GET" && isListar) {
     if (!apiKey) return res.status(500).json({ ok: false, error: "Sem GEMINI_API_KEY" });
-    const disponiveis = await descobrirModeloFlash(apiKey);
+    const disponiveis = await descobrirModelosTexto(apiKey);
     return res.status(200).json({ ok: true, modelos: disponiveis });
   }
 
@@ -87,8 +92,8 @@ module.exports = async function handler(req, res) {
 
     const candidatosIniciais = [
       process.env.GEMINI_MODEL,
-      "gemini-3.8-flash",
-      "gemini-2.5-flash"
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash"
     ].filter(Boolean);
 
     const tentarModelo = async (modelo) => {
@@ -129,10 +134,10 @@ module.exports = async function handler(req, res) {
       erros.push({ modelo, status: r.status, detail: r.detail });
     }
 
-    // Fallback automático: descobre os modelos ativos da chave
-    const descobertos = await descobrirModeloFlash(apiKey);
-    for (const modelo of descobertos.slice(0, 3)) {
+    const descobertos = await descobrirModelosTexto(apiKey);
+    for (const modelo of descobertos.slice(0, 4)) {
       if (jaTestados.has(modelo)) continue;
+      jaTestados.add(modelo);
       const r = await tentarModelo(modelo);
       if (r.ok) return res.status(200).json(r);
       erros.push({ modelo, status: r.status, detail: r.detail });
