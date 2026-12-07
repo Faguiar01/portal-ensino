@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 09",
+    "storageId": "aiap_aprim_enc09",
+    "titulo": "Segurança Elétrica e APR",
+    "temporada": "Temporada 2 • MasterChef Industrial",
+    "nrs": "NR-10 • APR",
+    "persona": "Supervisor Sob Pressão de Meta / Auditor NR-10",
+    "focoTecnico": "Simular pane em motor trifásico e sensor indutivo de contagem. No início, pressionar o aluno como um supervisor apressado ('A meta está atrasada, abre o painel e só rearma o disjuntor logo!') para testar se ele recusa intervenção elétrica não autorizada conforme a NR-10. Depois que o aluno sustentar o limite técnico, guiá-lo socraticamente no preenchimento da APR, no protocolo de bloqueio/etiquetagem (LOTO) e na abertura técnica do chamado de manutenção descrevendo sintomas de fusíveis, disjuntores, contatores, sensores e motor.",
+    "perguntasGuia": [
+      "A linha parou e a meta do turno está atrasada! Por que você não abre o painel e simplesmente rearma o disjuntor agora para a gente voltar a rodar?",
+      "Para liberar a área com segurança antes da chegada da manutenção elétrica, quais passos de bloqueio e sinalização (LOTO) devem constar na sua APR?",
+      "No chamado técnico para a manutenção, quais sintomas objetivos do motor trifásico e do sensor indutivo ajudam o eletricista a diagnosticar mais rápido sem você mexer no painel?"
+    ],
+    "chips": [
+      { "label": "Simular pressão", "prompt": "O motor trifásico parou com alarme no painel. Pode simular a pressão da chefia para testar nossa decisão na NR-10." },
+      { "label": "Validar APR / LOTO", "prompt": "Preenchemos nossa Análise Preliminar de Risco e queremos testar se faltou algum controle ou bloqueio seguro." },
+      { "label": "Abrir chamado", "prompt": "Queremos revisar a descrição técnica dos sintomas no chamado para a manutenção elétrica." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

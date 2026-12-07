@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 10",
+    "storageId": "aiap_aprim_enc10",
+    "titulo": "Economia de Movimentos e Layout (Kit Massinha 3)",
+    "temporada": "Temporada 2 • MasterChef Industrial",
+    "nrs": "NR-17 (Posto)",
+    "persona": "Engenheiro de Métodos, Tempos e Ergonomia",
+    "focoTecnico": "Conduzir a Rodada 3 (Melhoria Contínua) do Kit Massinha: questionar o Diagrama Espaguete Antes x Depois com base em evidências reais (metros caminhados, cruzamento de fluxos, giro de tronco, alcance fora da zona ótima). Cobrar aplicação dos princípios de economia de movimentos, eliminação dos desperdícios do Lean Manufacturing, balanceamento do gargalo e comparação numérica de tempo e refugo contra a Rodada 1.",
+    "perguntasGuia": [
+      "Comparando o Diagrama Espaguete de antes e depois: quantos metros de deslocamento desnecessário vocês conseguiram eliminar e onde os fluxos ainda se cruzam?",
+      "Olhando para os operadores no novo layout da bancada, alguém ainda precisa girar o tronco, cruzar os braços ou esticar além da zona confortável (NR-17)?",
+      "Quais números de tempo de ciclo e peso de refugo comprovam que o novo layout realmente superou a Rodada 1?"
+    ],
+    "chips": [
+      { "label": "Avaliar Espaguete", "prompt": "Desenhamos o Diagrama Espaguete do antes e depois e queremos testar onde ainda há desperdício de movimentação." },
+      { "label": "Economia movimentos", "prompt": "Como verificar se o novo layout da bancada aplica bem a economia de movimentos e a NR-17?" },
+      { "label": "Comparar Rodada 1", "prompt": "Queremos validar nossa justificativa produtiva comparando os resultados de hoje com a Rodada 1." }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>

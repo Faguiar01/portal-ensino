@@ -138,6 +138,28 @@
 
   <div class="toast" id="toast"></div>
 
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 06",
+    "storageId": "aiap_aprim_enc06",
+    "titulo": "Linha de Produção na Prática (Kit Massinha 1)",
+    "temporada": "Temporada 2 • MasterChef Industrial",
+    "nrs": "NR-17 (Ergonomia)",
+    "persona": "Supervisor de Produção e Cronoanalista — Linha Piloto",
+    "focoTecnico": "Conduzir a Rodada 1 (Produção Empurrada) do Kit Massinha: cobrar apontamento fiel de peças boas, refugo em gramas na balança, tempo de ciclo e comparação com o takt-time do cliente. Provocar a equipe para identificar onde o estoque intermediário acumulou, onde está o gargalo e quais riscos ergonômicos de postura em bancada violam a NR-17.",
+    "perguntasGuia": [
+      "Olhando para a planilha da Rodada 1: o tempo de ciclo do posto mais lento está acima ou abaixo do takt-time exigido pelo cliente?",
+      "Por que o estoque intermediário entre as bancadas cresceu tanto enquanto o peso de refugo na balança subia?",
+      "Observando a postura da equipe na bancada durante a montagem, qual ajuste prático atenderia melhor à NR-17 sem perder ritmo?"
+    ],
+    "chips": [
+      { "label": "Takt x Ciclo", "prompt": "Medimos nossos tempos na Rodada 1 e queremos validar se identificamos corretamente o gargalo e o takt-time." },
+      { "label": "Analisar refugo", "prompt": "Nosso refugo em gramas na balança ficou alto na produção empurrada. Como investigar o motivo?" },
+      { "label": "Checar NR-17", "prompt": "Quais pontos ergonômicos da nossa bancada de montagem devemos observar segundo a NR-17?" }
+    ]
+  }
+  </script>
+
   <script>
     const list = document.querySelector(".checklist");
     if (list) {
@@ -152,17 +174,8 @@
         });
       });
     }
-
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+
+  <script src="../../../js/jota.js"></script>
 </body>
 </html>
