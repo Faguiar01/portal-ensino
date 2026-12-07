@@ -23,7 +23,6 @@
 
   <main class="container">
 
-    <!-- Cabeçalho e Objetivo -->
     <section class="hero-card">
       <div class="badges">
         <span class="badge cyan">Temporada 1 • Operação Risco Zero</span>
@@ -37,7 +36,6 @@
       </div>
     </section>
 
-    <!-- Cenário e Desafio -->
     <section class="grid-2">
       <article class="card cenario">
         <h3>Cenário da Aula (Briefing de Turno)</h3>
@@ -50,7 +48,6 @@
       </article>
     </section>
 
-    <!-- Roteiro sugerido do turno -->
     <section class="card">
       <h3>Roteiro do Turno (4h)</h3>
       <div class="steps-list">
@@ -69,7 +66,6 @@
       </div>
     </section>
 
-    <!-- Resultado Esperado e Critérios de Avaliação -->
     <section class="grid-2">
       <article class="card resultado">
         <h3>Resultado Esperado (Entrega)</h3>
@@ -101,7 +97,6 @@
       </article>
     </section>
 
-    <!-- Capacidades e Conhecimentos (Recolhível para manter foco no celular) -->
     <details class="msep-details">
       <summary>Capacidades Mobilizadas e Conhecimentos da Aula</summary>
       <div class="details-body grid-2">
@@ -124,7 +119,6 @@
       </div>
     </details>
 
-    <!-- Botão Futuro do Portal Mentor JOTA -->
     <section class="jota-banner">
       <div>
         <div class="badges">
@@ -133,7 +127,6 @@
         <h3>Portal do Mentor JOTA</h3>
         <p>Ambiente de apoio interativo para tirar dúvidas técnicas e validar seu raciocínio durante o desafio.</p>
       </div>
-      <!-- FUTURO LINK DO MENTOR JOTA: basta trocar o href="#" pela URL do portal quando estiver pronto -->
       <a class="btn-jota" id="btn-jota" href="#">
         Acessar Portal do Mentor JOTA &rarr;
       </a>
@@ -145,8 +138,27 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- Configuração Socrática Exclusiva do Encontro 01 -->
+  <script id="jota-config" type="application/json">
+  {
+    "encCode": "ENC 01",
+    "storageId": "aiap_aprim_enc01",
+    "persona": "Técnico de Segurança do Trabalho Sênior — Engenharia de Segurança Linha 2",
+    "focoTecnico": "Diferenciação entre Perigo x Risco, cores padrão dos 5 grupos de riscos (Verde=Físico, Vermelho=Químico, Marrom=Biológico, Amarelo=Ergonômico, Azul=Acidentes), hierarquia EPC antes de EPI (NR-01/NR-06).",
+    "perguntasGuia": [
+      "Na célula metalmecânica da Linha 2, qual é a diferença entre o perigo (ex.: ruído da prensa ou óleo de corte) e o risco de exposição do operador?",
+      "Antes de escolher um EPI da NR-06, que medida de proteção coletiva (EPC) poderia reduzir o risco para toda a equipe?",
+      "Conferiram se a cor e o tamanho do círculo no Mapa de Riscos correspondem corretamente ao grupo e à intensidade do risco?"
+    ],
+    "chips": [
+      { "label": "Perigo x Risco", "prompt": "Qual a diferença prática entre perigo e risco na nossa célula?" },
+      { "label": "Cores dos 5 Riscos", "prompt": "Como validar se as cores dos 5 grupos de riscos estão corretas?" },
+      { "label": "Validar EPIs/EPCs", "prompt": "Queremos testar se nossas escolhas de EPI e EPC atendem à NR-06." }
+    ]
+  }
+  </script>
+
   <script>
-    // Salva o checklist do aluno no navegador do celular
     const list = document.querySelector(".checklist");
     if (list) {
       const key = "chk_" + list.dataset.storage;
@@ -160,18 +172,7 @@
         });
       });
     }
-
-    // Aviso temporário enquanto o motor do JOTA não está conectado
-    const btnJota = document.getElementById("btn-jota");
-    if (btnJota && btnJota.getAttribute("href") === "#") {
-      btnJota.addEventListener("click", (e) => {
-        e.preventDefault();
-        const toast = document.getElementById("toast");
-        toast.textContent = "O Portal do Mentor JOTA será conectado aqui na próxima etapa!";
-        toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 2800);
-      });
-    }
   </script>
+  <script src="../../../js/jota.js" defer></script>
 </body>
 </html>
