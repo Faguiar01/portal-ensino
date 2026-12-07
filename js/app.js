@@ -386,7 +386,17 @@ async function initTrilha() {
     fill("m-conhecimentos", enc.conhecimentos);
     fill("m-criterios", enc.criterios);
 
-    document.getElementById("btn-open-aluno").href = `aluno/encontro.html?etapa=${etapa}&curso=${cursoId}&uc=${ucId}&e=${enc.id}`;
+    const encNum = String(enc.id).padStart(2, "0");
+const alunoRelPath = `aluno/aiap/aprimoramento/encontro-${encNum}.html`;
+document.getElementById("btn-open-aluno").href = alunoRelPath;
+
+const copyAlunoBtn = document.getElementById("btn-copy-aluno-link");
+if (copyAlunoBtn) {
+  copyAlunoBtn.onclick = () => {
+    const fullUrl = new URL(alunoRelPath, window.location.href).href;
+    navigator.clipboard.writeText(fullUrl).then(() => showToast(`Link do Encontro ${encNum} copiado!`));
+  };
+}
 
     const doneBtn = document.getElementById("btn-toggle-done");
     const isDone = getDoneList(etapa, cursoId, ucId).includes(id);
