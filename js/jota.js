@@ -4,35 +4,138 @@
   const STORAGE_KEY_API = "jota_gemini_api_key_v1";
   const STORAGE_KEY_VOICE = "jota_voice_out_v1";
 
+  let vozPreferida = null;
+
+  function selecionarMelhorVoz() {
+    if (!("speechSynthesis" in window)) return null;
+    const vozes = window.speechSynthesis.getVoices() || [];
+    const ptBR = vozes.filter((v) => /^pt[-_]BR/i.test(v.lang));
+    if (!ptBR.length) return null;
+
+    const pontuar = (v) => {
+      const nome = (v.name || "").toLowerCase();
+      let pts = 0;
+      if (nome.includes("natural") || nome.includes("neural")) pts += 100;
+      if (nome.includes("online")) pts += 50;
+      if (nome.includes("google")) pts += 45;
+      if (
+        nome.includes("antonio") ||
+        nome.includes("humberto") ||
+        nome.includes("fabio") ||
+        nome.includes("felipe") ||
+        nome.includes("daniel")
+      ) {
+        pts += 25;
+      }
+      if (
+        nome.includes("francisca") ||
+        nome.includes("thalita") ||
+        nome.includes("luciana")
+      ) {
+        pts += 15;
+      }
+      if (nome.includes("desktop") || nome.includes("maria")) pts -= 30;
+      return pts;
+    };
+
+    ptBR.sort((a, b) => pontuar(b) - pontuar(a));
+    vozPreferida = ptBR[0];
+    return vozPreferida;
+  }
+
+  if ("speechSynthesis" in window) {
+    selecionarMelhorVoz();
+    window.speechSynthesis.onvoiceschanged = selecionarMelhorVoz;
+  }
+
+  function limparParaFala(texto) {
+    return String(texto || "")
+      .replace(/[*_`#>~]/g, "")
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+      .replace(/\bex\.:\s*/gi, "por exemplo, ")
+      .replace(/\bNR-0?(\d+)/gi, "NR $1")
+      .replace(/\s*•\s*/g, ", ")
+      .replace(/\n+/g, ". ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function falarTexto(texto) {
+    if (localStorage.getItem(STORAGE_KEY_VOICE) !== "1" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+
+    const limpo = limparParaFala(texto);
+    if (!limpo) return;
+
+    const voz = vozPreferida || selecionarMelhorVoz();
+    const frases = limpo.match(/[^.!?]+[.!?]*/g) || [limpo];
+
+    frases.forEach((trecho) => {
+      const parte = trecho.trim();
+      if (!parte) return;
+      const utter = new SpeechSynthesisUtterance(parte);
+      utter.lang = "pt-BR";
+      if (voz) utter.voice = voz;
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    });
+  }
+
   function lerConfigEncontro() {
     const configTag = document.getElementById("jota-config");
     let custom = {};
     if (configTag) {
-      try { custom = JSON.parse(configTag.textContent); } catch (_) {}
+      try {
+        custom = JSON.parse(configTag.textContent);
+      } catch (_) {}
     }
 
     const encCode = custom.encCode || document.querySelector(".enc-pill")?.textContent?.trim() || "ENC";
-    const storageId = custom.storageId || document.querySelector(".checklist")?.dataset?.storage || encCode.toLowerCase().replace(/\s+/g, "_");
+    const storageId =
+      custom.storageId ||
+      document.querySelector(".checklist")?.dataset?.storage ||
+      encCode.toLowerCase().replace(/\s+/g, "_");
     const titulo = custom.titulo || document.querySelector(".hero-card h2")?.textContent?.trim() || document.title;
     const temporada = custom.temporada || document.querySelector(".badge.cyan")?.textContent?.trim() || "";
     const nrs = custom.nrs || document.querySelector(".badge.amber")?.textContent?.trim() || "";
-    const objetivo = custom.objetivo || document.querySelector(".objetivo-box")?.textContent?.replace(/Objetivo do Encontro/i, "").trim() || "";
+    const objetivo =
+      custom.objetivo ||
+      document.querySelector(".objetivo-box")?.textContent?.replace(/Objetivo do Encontro/i, "").trim() ||
+      "";
     const cenario = custom.cenario || document.querySelector(".card.cenario p")?.textContent?.trim() || "";
     const desafio = custom.desafio || document.querySelector(".card.desafio p")?.textContent?.trim() || "";
     const resultado = custom.resultado || document.querySelector(".card.resultado p")?.textContent?.trim() || "";
     const persona = custom.persona || "Mentor Técnico Socrático do SENAI Joinville Norte";
     const focoTecnico = custom.focoTecnico || "";
     const perguntasGuia = Array.isArray(custom.perguntasGuia) ? custom.perguntasGuia : [];
-    const chips = Array.isArray(custom.chips) && custom.chips.length ? custom.chips : [
-      { label: "Por onde começar?", prompt: "Por onde minha equipe deve começar este desafio?" },
-      { label: "Atenção / NRs", prompt: "Quais pontos de atenção técnicos ou NRs não podemos esquecer aqui?" },
-      { label: "Validar raciocínio", prompt: "Quero testar o raciocínio da minha equipe antes de fechar a entrega." }
-    ];
-    const criterios = Array.from(document.querySelectorAll(".checklist li span")).map(s => s.textContent.trim()).join("; ");
+    const chips =
+      Array.isArray(custom.chips) && custom.chips.length
+        ? custom.chips
+        : [
+            { label: "Por onde começar?", prompt: "Por onde minha equipe deve começar este desafio?" },
+            { label: "Atenção / NRs", prompt: "Quais pontos de atenção técnicos ou NRs não podemos esquecer aqui?" },
+            { label: "Validar raciocínio", prompt: "Quero testar o raciocínio da minha equipe antes de fechar a entrega." }
+          ];
+    const criterios = Array.from(document.querySelectorAll(".checklist li span"))
+      .map((s) => s.textContent.trim())
+      .join("; ");
 
     return {
-      encCode, storageId, titulo, temporada, nrs, objetivo, cenario, desafio,
-      resultado, persona, focoTecnico, perguntasGuia, chips, criterios
+      encCode,
+      storageId,
+      titulo,
+      temporada,
+      nrs,
+      objetivo,
+      cenario,
+      desafio,
+      resultado,
+      persona,
+      focoTecnico,
+      perguntasGuia,
+      chips,
+      criterios
     };
   }
 
@@ -71,9 +174,9 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     backdrop.setAttribute("role", "dialog");
     backdrop.setAttribute("aria-label", "Mentor JOTA");
 
-    const chipsHtml = ctx.chips.map(c =>
-      `<button type="button" class="jota-chip" data-q="${c.prompt.replace(/"/g, "&quot;")}">${c.label}</button>`
-    ).join("");
+    const chipsHtml = ctx.chips
+      .map((c) => `<button type="button" class="jota-chip" data-q="${c.prompt.replace(/"/g, "&quot;")}">${c.label}</button>`)
+      .join("");
 
     const profBtnHtml = isModoProfessor()
       ? `<button type="button" class="jota-icon-btn" id="jota-key-toggle" title="Configurar chave local (Modo Professor)">🔑 API</button>`
@@ -124,15 +227,6 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     document.body.appendChild(backdrop);
   }
 
-  function falarTexto(texto) {
-    if (localStorage.getItem(STORAGE_KEY_VOICE) !== "1" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(texto);
-    utter.lang = "pt-BR";
-    utter.rate = 1.04;
-    window.speechSynthesis.speak(utter);
-  }
-
   let indiceGuiaLocal = 0;
   function respostaSocraticaLocal(pergunta, ctx) {
     if (ctx.perguntasGuia.length > 0) {
@@ -162,6 +256,36 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     const data = await resp.json().catch(() => ({}));
     if (resp.ok && data?.resposta) {
       return { texto: data.resposta, online: true };
+    }
+
+    // Fallback opcional se o professor cadastrou chave reserva via ?prof=1
+    const localKey = localStorage.getItem(STORAGE_KEY_API) || "";
+    if (localKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(localKey)}`;
+      const contents = historico
+        .slice(-12)
+        .filter((m, idx) => !(idx === 0 && m.role !== "user"))
+        .map((m) => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.text }]
+        }));
+
+      if (contents.length > 0) {
+        const directResp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.55, maxOutputTokens: 1024 }
+          })
+        });
+        if (directResp.ok) {
+          const directData = await directResp.json();
+          const texto = directData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (texto) return { texto, online: true };
+        }
+      }
     }
 
     throw new Error(data?.error || `HTTP ${resp.status}`);
@@ -213,7 +337,7 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       renderizarMensagem("bot", abertura, falar);
     }
 
-    historico.forEach(m => renderizarMensagem(m.role, m.text, false));
+    historico.forEach((m) => renderizarMensagem(m.role, m.text, false));
 
     function abrirJota(e) {
       e.preventDefault();
@@ -231,9 +355,12 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
 
     btnJota.addEventListener("click", abrirJota);
     document.getElementById("jota-close").addEventListener("click", fecharJota);
-    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) fecharJota(); });
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) fecharJota();
+    });
 
     document.getElementById("jota-clear-log").addEventListener("click", () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       localStorage.removeItem(chatStorageKey);
       iniciarSaudacao(false);
     });
@@ -261,11 +388,15 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
     });
 
     document.getElementById("jota-copy-log").addEventListener("click", () => {
-      const resumo = historico.map(m => `${m.role === "user" ? "EQUIPE" : "MENTOR JOTA"}: ${m.text}`).join("\n\n");
+      const resumo = historico
+        .map((m) => `${m.role === "user" ? "EQUIPE" : "MENTOR JOTA"}: ${m.text}`)
+        .join("\n\n");
       navigator.clipboard.writeText(`REGISTRO ${ctx.encCode} — ${ctx.titulo}\n\n${resumo}`).then(() => {
         const btn = document.getElementById("jota-copy-log");
         btn.textContent = "✓ Copiado";
-        setTimeout(() => { btn.textContent = "📋 Resumo"; }, 2000);
+        setTimeout(() => {
+          btn.textContent = "📋 Resumo";
+        }, 2000);
       });
     });
 
@@ -301,7 +432,7 @@ REGRAS ESTRITAS (INVIOLÁVEIS):
       }
     });
 
-    document.querySelectorAll(".jota-chip").forEach(chip => {
+    document.querySelectorAll(".jota-chip").forEach((chip) => {
       chip.addEventListener("click", () => enviarMensagem(chip.dataset.q));
     });
 
